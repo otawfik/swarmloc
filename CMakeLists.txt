@@ -28,6 +28,7 @@ endif()
 
 add_library(swarmloc
   src/chi2.cpp
+  src/config.cpp
   src/fusion.cpp
   src/ekf.cpp
   src/detector.cpp
