@@ -89,10 +89,18 @@ double ci_scalar_objective(double w, double a, double c, double r, int n) {
 
 double ci_scalar_omega(double a, double c, double r, int n) {
   if (c <= 0.0) return 1.0;  // a perfectly known anchor needs no inflation
-  auto f = [&](double w) { return ci_scalar_objective(w, a, c, r, n); };
-  const double w = minimise_1d(f, 0.02, 1.0);
+  // Minimise det(P+)/det(P_i) itself (same minimiser as its log, no log calls):
+  //   ratio(w) = reff / (w^n (a/w + reff)),  reff = c/(1-w) + r,  ratio(1) = 1.
+  auto ratio = [&](double w) {
+    if (w >= 1.0) return 1.0;
+    const double reff = c / (1.0 - w) + r;
+    double wn = 1.0;
+    for (int i = 0; i < n; ++i) wn *= w;
+    return reff / (wn * (a / w + reff));
+  };
+  const double w = minimise_1d(ratio, 0.02, 1.0);
   // Only use the measurement if it shrinks the determinant at all.
-  return f(w) < -1e-9 ? w : 1.0;
+  return ratio(w) < 1.0 - 1e-9 ? w : 1.0;
 }
 
 }  // namespace swarmloc

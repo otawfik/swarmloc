@@ -1,8 +1,15 @@
 #include "swarmloc/ekf.hpp"
 
+#include <cmath>
+
 #include "swarmloc/fusion.hpp"
 
 namespace swarmloc {
+
+namespace {
+// Largest tolerated ratio of second-order range bias to innovation sigma.
+const double kLinearisationLimit = 0.3;
+}  // namespace
 
 void Ekf::predict(const Vec3& accel_meas, double dt, const ImuNoise& noise) {
   const Vec3 a = accel_meas - bias();
@@ -14,12 +21,17 @@ void Ekf::predict(const Vec3& accel_meas, double dt, const ImuNoise& noise) {
   //   dv' = dv - dt (db + w)
   //   db' = db + w_b
   // w is the per-sample accelerometer noise, var = density^2 / dt.
-  const Mat3 I = Mat3::Identity();
-  Mat9 F = Mat9::Identity();
-  F.block<3, 3>(0, 3) = dt * I;
-  F.block<3, 3>(0, 6) = -0.5 * dt * dt * I;
-  F.block<3, 3>(3, 6) = -dt * I;
+  // P <- F P F^T with F = [I, dt I, -dt^2/2 I; 0, I, -dt I; 0, 0, I], written
+  // out by blocks (cheaper than a dense 9x9 triple product at 100 Hz).
+  const double h = 0.5 * dt * dt;
+  Mat9 A = P;
+  A.topRows<3>() += dt * P.middleRows<3>(3) - h * P.bottomRows<3>();
+  A.middleRows<3>(3) -= dt * P.bottomRows<3>();
+  P = A;
+  P.leftCols<3>() += dt * A.middleCols<3>(3) - h * A.rightCols<3>();
+  P.middleCols<3>(3) -= dt * A.rightCols<3>();
 
+  const Mat3 I = Mat3::Identity();
   const double qa = noise.accel_density * noise.accel_density / dt;
   const double qb = noise.bias_walk_density * noise.bias_walk_density * dt;
   const double gp = 0.5 * dt * dt;
@@ -31,7 +43,7 @@ void Ekf::predict(const Vec3& accel_meas, double dt, const ImuNoise& noise) {
   Q.block<3, 3>(3, 3) = qa * gv * gv * I;
   Q.block<3, 3>(6, 6) = qb * I;
 
-  P = F * P * F.transpose() + Q;
+  P += Q;
   P = 0.5 * (P + P.transpose()).eval();
 }
 
@@ -63,6 +75,15 @@ UpdateInfo Ekf::update_range(const Vec3& anchor, const Mat3& anchor_cov, double 
   H.block<1, 3>(0, 0) = u.transpose();
   const double a = u.dot(pos_cov() * u);
   const double c = u.dot(anchor_cov * u);
+
+  // Linearisation guard. The first-order model ignores the term
+  //   |d_perp|^2 / (2 dist),
+  // whose mean is the cross-range variance over twice the distance. When that
+  // is not small next to the innovation sigma (neighbour close, or either
+  // estimate vague) the EKF update is biased, so the range is not used.
+  const double cross_var = pos_cov().trace() + anchor_cov.trace() - a - c;
+  const double second_order = cross_var / (2.0 * dist);
+  if (second_order > kLinearisationLimit * std::sqrt(a + c + range_var)) return info;
 
   double omega = 1.0;
   double r_eff = c + range_var;

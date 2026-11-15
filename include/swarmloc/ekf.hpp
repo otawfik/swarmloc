@@ -36,13 +36,16 @@ KalmanStep<N, M> kalman_step(const Eigen::Matrix<double, N, N>& P,
                              const Eigen::Matrix<double, M, 1>& innovation,
                              const Eigen::Matrix<double, M, M>& R) {
   KalmanStep<N, M> out;
-  out.S = H * P * H.transpose() + R;
+  const Eigen::Matrix<double, N, M> PHt = P.lazyProduct(H.transpose());
+  out.S = H.lazyProduct(PHt) + R;
   const Eigen::Matrix<double, M, M> S_inv = out.S.inverse();
-  const Eigen::Matrix<double, N, M> K = P * H.transpose() * S_inv;
+  const Eigen::Matrix<double, N, M> K = PHt.lazyProduct(S_inv);
   out.dx = K * innovation;
   out.nis = innovation.dot(S_inv * innovation);
-  const Eigen::Matrix<double, N, N> A = Eigen::Matrix<double, N, N>::Identity() - K * H;
-  out.P = A * P * A.transpose() + K * R * K.transpose();
+  const Eigen::Matrix<double, N, N> A = Eigen::Matrix<double, N, N>::Identity() - K.lazyProduct(H);
+  // lazyProduct keeps these small fixed-size products inline (no BLAS-style path).
+  const Eigen::Matrix<double, N, N> AP = A.lazyProduct(P);
+  out.P = AP.lazyProduct(A.transpose()) + (K * R).lazyProduct(K.transpose());
   out.P = 0.5 * (out.P + out.P.transpose()).eval();
   return out;
 }
