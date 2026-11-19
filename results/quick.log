@@ -1,0 +1,62 @@
+estimation nominal        solo  rmse 0.742  nees 9.05 (in 0.958)
+estimation nominal        naive rmse 84.986  nees 59029.59 (in 0.002)
+estimation nominal        ci    rmse 0.718  nees 9.01 (in 0.958)
+estimation outage_3_of_6  solo  rmse 5.508  nees 9.48 (in 0.885)
+estimation outage_3_of_6  naive rmse 85.125  nees 61917.16 (in 0.002)
+estimation outage_3_of_6  ci    rmse 2.879  nees 9.95 (in 0.781)
+estimation outage_all     solo  rmse 7.527  nees 10.12 (in 0.853)
+estimation outage_all     naive rmse 85.321  nees 51735.38 (in 0.002)
+estimation outage_all     ci    rmse 7.438  nees 11.17 (in 0.868)
+calibration cusum_k2    thr  100.0  false alarms 21/30  spoof delay 7.42  byz delay 2.87
+calibration cusum_k2    thr  150.0  false alarms 6/30  spoof delay 8.17  byz delay 3.15
+calibration cusum_k2    thr  200.0  false alarms 1/30  spoof delay 8.77  byz delay 3.50
+calibration cusum_k2    thr  300.0  false alarms 0/30  spoof delay 9.48  byz delay 3.95
+calibration cusum_k2    thr  450.0  false alarms 0/30  spoof delay 10.49  byz delay 4.44
+calibration cusum_k2    thr  700.0  false alarms 0/30  spoof delay 12.04  byz delay 5.17
+calibration cusum_k4    thr   40.0  false alarms 17/30  spoof delay 7.16  byz delay 2.50
+calibration cusum_k4    thr   60.0  false alarms 6/30  spoof delay 8.00  byz delay 2.77
+calibration cusum_k4    thr   80.0  false alarms 1/30  spoof delay 8.44  byz delay 3.04
+calibration cusum_k4    thr  100.0  false alarms 0/30  spoof delay 8.59  byz delay 3.19
+calibration cusum_k4    thr  150.0  false alarms 0/30  spoof delay 9.11  byz delay 3.44
+calibration cusum_k4    thr  250.0  false alarms 0/30  spoof delay 9.87  byz delay 3.95
+calibration chi2_single thr    6.0  false alarms 30/30  spoof delay 5.15  byz delay 1.41
+calibration chi2_single thr    8.0  false alarms 28/30  spoof delay 6.43  byz delay 2.17
+calibration chi2_single thr   10.0  false alarms 8/30  spoof delay 7.30  byz delay 2.29
+calibration chi2_single thr   12.0  false alarms 0/30  spoof delay 7.77  byz delay 2.56
+calibration chi2_single thr   16.0  false alarms 0/30  spoof delay 8.56  byz delay 3.06
+calibration chi2_single thr   20.0  false alarms 0/30  spoof delay 9.99  byz delay 3.39
+detection none      det=off detected 0/100  median delay nan  honest rmse 0.667  collisions/1000 10.0
+detection none      det=on  detected 0/100  median delay nan  honest rmse 0.679  collisions/1000 20.0
+detection none      det=on  detected 0/100  median delay nan  honest rmse 0.667  collisions/1000 10.0
+detection gps_spoof det=off detected 0/100  median delay nan  honest rmse 0.679  collisions/1000 250.0
+detection gps_spoof det=on  detected 100/100  median delay 8.52  honest rmse 0.667  collisions/1000 80.0
+detection gps_spoof det=on  detected 100/100  median delay 8.32  honest rmse 0.667  collisions/1000 100.0
+detection byzantine det=off detected 0/100  median delay nan  honest rmse 1.310  collisions/1000 30.0
+detection byzantine det=on  detected 100/100  median delay 3.07  honest rmse 0.679  collisions/1000 10.0
+detection byzantine det=on  detected 100/100  median delay 2.53  honest rmse 0.667  collisions/1000 10.0
+spoof_rate cusum 0.05 m/s  detected 27/30  median delay 28.14 s
+spoof_rate cusum 0.10 m/s  detected 30/30  median delay 16.64 s
+spoof_rate cusum 0.20 m/s  detected 30/30  median delay 10.83 s
+spoof_rate cusum 0.30 m/s  detected 30/30  median delay 8.36 s
+spoof_rate cusum 0.50 m/s  detected 30/30  median delay 5.97 s
+spoof_rate cusum 1.00 m/s  detected 30/30  median delay 4.36 s
+spoof_rate cusum 2.00 m/s  detected 27/30  median delay 3.37 s
+spoof_rate chi2  0.05 m/s  detected 21/30  median delay 33.22 s
+spoof_rate chi2  0.10 m/s  detected 30/30  median delay 18.50 s
+spoof_rate chi2  0.20 m/s  detected 30/30  median delay 11.09 s
+spoof_rate chi2  0.30 m/s  detected 30/30  median delay 8.10 s
+spoof_rate chi2  0.50 m/s  detected 30/30  median delay 5.51 s
+spoof_rate chi2  1.00 m/s  detected 30/30  median delay 3.80 s
+spoof_rate chi2  2.00 m/s  detected 27/30  median delay 2.72 s
+collision nominal       none   estimated margin 0.0  collisions/1000 8530.0  near/1000 23870.0
+collision nominal       simple truth     margin 0.0  collisions/1000 1490.0  near/1000 9920.0
+collision nominal       simple estimated margin 0.0  collisions/1000 1940.0  near/1000 10820.0
+collision nominal       orca   truth     margin 0.0  collisions/1000 0.0  near/1000 0.0
+collision nominal       orca   estimated margin 0.0  collisions/1000 10.0  near/1000 960.0
+collision nominal       orca   estimated margin 2.0  collisions/1000 0.0  near/1000 0.0
+collision outage_3_of_6 none   estimated margin 0.0  collisions/1000 4180.0  near/1000 14030.0
+collision outage_3_of_6 simple truth     margin 0.0  collisions/1000 640.0  near/1000 6130.0
+collision outage_3_of_6 simple estimated margin 0.0  collisions/1000 1510.0  near/1000 7870.0
+collision outage_3_of_6 orca   truth     margin 0.0  collisions/1000 0.0  near/1000 0.0
+collision outage_3_of_6 orca   estimated margin 0.0  collisions/1000 280.0  near/1000 1840.0
+collision outage_3_of_6 orca   estimated margin 2.0  collisions/1000 0.0  near/1000 0.0

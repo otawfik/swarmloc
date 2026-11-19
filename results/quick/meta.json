@@ -1,5 +1,5 @@
 {
-  "quick": false,
+  "quick": true,
   "eval_first_seed": 1,
   "calibration_first_seed": 100001,
   "n_drones": 6,
@@ -24,5 +24,5 @@
   "byz_max_m": 12,
   "cusum_k": 4,
   "cusum_h": 150,
-  "chi2_thresh": 40
+  "chi2_thresh": 16
 }

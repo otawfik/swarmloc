@@ -1,0 +1,13 @@
+condition,avoidance,position_source,margin_sigma,runs,collisions_per_1000,near_misses_per_1000,runs_with_collision,collision_run_rate,collision_run_lo,collision_run_hi,min_separation_p05_m,min_separation_median_m
+nominal,none,n/a,0.0,1000,8983.0,23395.0,1000,1.0000,0.9962,1.0000,0.064,0.210
+nominal,simple,truth,0.0,1000,1637.0,9829.0,808,0.8080,0.7824,0.8312,0.135,0.533
+nominal,simple,estimated,0.0,1000,2155.0,10551.0,901,0.9010,0.8809,0.9180,0.133,0.445
+nominal,orca,truth,0.0,1000,0.0,0.0,0,0.0000,0.0000,0.0038,2.824,2.903
+nominal,orca,estimated,0.0,1000,13.0,950.0,13,0.0130,0.0076,0.0221,1.128,1.908
+nominal,orca,estimated,2.0,1000,0.0,3.0,0,0.0000,0.0000,0.0038,2.679,3.255
+outage_3_of_6,none,n/a,0.0,1000,4311.0,13651.0,979,0.9790,0.9681,0.9862,0.091,0.302
+outage_3_of_6,simple,truth,0.0,1000,750.0,5617.0,540,0.5400,0.5090,0.5707,0.212,0.754
+outage_3_of_6,simple,estimated,0.0,1000,1606.0,7646.0,815,0.8150,0.7897,0.8378,0.158,0.518
+outage_3_of_6,orca,truth,0.0,1000,0.0,0.0,0,0.0000,0.0000,0.0038,2.827,2.920
+outage_3_of_6,orca,estimated,0.0,1000,234.0,2008.0,206,0.2060,0.1821,0.2322,0.390,1.301
+outage_3_of_6,orca,estimated,2.0,1000,0.0,4.0,0,0.0000,0.0000,0.0038,2.752,3.461

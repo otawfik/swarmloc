@@ -23,7 +23,7 @@ CHECKS = [
         "nees_frac_in": (0.0, 0.08),
         "gps_nis_mean": (0.10, 0.2),
     }),
-    ("detection_summary.csv", ["attack", "detection"], {
+    ("detection_summary.csv", ["attack", "detection", "detector"], {
         "detect_rate": (0.0, 0.07),
         "median_delay_s": (0.15, 0.5),
         "honest_declared_rate": (0.0, 0.07),

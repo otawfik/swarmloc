@@ -1,0 +1,44 @@
+estimation nominal        solo  rmse 0.741  nees 9.07 (in 0.943)
+estimation nominal        naive rmse 87.898  nees 60863.87 (in 0.002)
+estimation nominal        ci    rmse 0.721  nees 9.03 (in 0.958)
+estimation outage_3_of_6  solo  rmse 5.231  nees 9.55 (in 0.875)
+estimation outage_3_of_6  naive rmse 88.129  nees 60922.94 (in 0.002)
+estimation outage_3_of_6  ci    rmse 2.850  nees 8.92 (in 0.687)
+estimation outage_all     solo  rmse 7.444  nees 10.10 (in 0.776)
+estimation outage_all     naive rmse 88.473  nees 59698.81 (in 0.002)
+estimation outage_all     ci    rmse 7.392  nees 10.83 (in 0.805)
+detection none      det=off detected 0/1000  median delay nan  honest rmse 0.667  collisions/1000 13.0
+detection none      det=on  detected 0/1000  median delay nan  honest rmse 0.770  collisions/1000 14.0
+detection none      det=on  detected 0/1000  median delay nan  honest rmse 0.718  collisions/1000 13.0
+detection gps_spoof det=off detected 0/1000  median delay nan  honest rmse 0.686  collisions/1000 194.0
+detection gps_spoof det=on  detected 1000/1000  median delay 8.42  honest rmse 0.819  collisions/1000 43.0
+detection gps_spoof det=on  detected 1000/1000  median delay 8.19  honest rmse 0.745  collisions/1000 42.0
+detection byzantine det=off detected 0/1000  median delay nan  honest rmse 1.120  collisions/1000 21.0
+detection byzantine det=on  detected 1000/1000  median delay 3.17  honest rmse 0.771  collisions/1000 10.0
+detection byzantine det=on  detected 1000/1000  median delay 2.64  honest rmse 0.718  collisions/1000 12.0
+spoof_rate cusum 0.05 m/s  detected 275/300  median delay 29.00 s
+spoof_rate cusum 0.10 m/s  detected 300/300  median delay 17.57 s
+spoof_rate cusum 0.20 m/s  detected 300/300  median delay 10.74 s
+spoof_rate cusum 0.30 m/s  detected 300/300  median delay 8.45 s
+spoof_rate cusum 0.50 m/s  detected 300/300  median delay 6.30 s
+spoof_rate cusum 1.00 m/s  detected 297/300  median delay 4.37 s
+spoof_rate cusum 2.00 m/s  detected 281/300  median delay 3.18 s
+spoof_rate chi2  0.05 m/s  detected 242/300  median delay 32.81 s
+spoof_rate chi2  0.10 m/s  detected 300/300  median delay 19.32 s
+spoof_rate chi2  0.20 m/s  detected 300/300  median delay 10.83 s
+spoof_rate chi2  0.30 m/s  detected 300/300  median delay 8.19 s
+spoof_rate chi2  0.50 m/s  detected 300/300  median delay 5.88 s
+spoof_rate chi2  1.00 m/s  detected 297/300  median delay 3.88 s
+spoof_rate chi2  2.00 m/s  detected 279/300  median delay 2.63 s
+collision nominal       none   estimated margin 0.0  collisions/1000 8983.0  near/1000 23395.0
+collision nominal       simple truth     margin 0.0  collisions/1000 1637.0  near/1000 9829.0
+collision nominal       simple estimated margin 0.0  collisions/1000 2155.0  near/1000 10551.0
+collision nominal       orca   truth     margin 0.0  collisions/1000 0.0  near/1000 0.0
+collision nominal       orca   estimated margin 0.0  collisions/1000 13.0  near/1000 950.0
+collision nominal       orca   estimated margin 2.0  collisions/1000 0.0  near/1000 3.0
+collision outage_3_of_6 none   estimated margin 0.0  collisions/1000 4311.0  near/1000 13651.0
+collision outage_3_of_6 simple truth     margin 0.0  collisions/1000 750.0  near/1000 5617.0
+collision outage_3_of_6 simple estimated margin 0.0  collisions/1000 1606.0  near/1000 7646.0
+collision outage_3_of_6 orca   truth     margin 0.0  collisions/1000 0.0  near/1000 0.0
+collision outage_3_of_6 orca   estimated margin 0.0  collisions/1000 234.0  near/1000 2008.0
+collision outage_3_of_6 orca   estimated margin 2.0  collisions/1000 0.0  near/1000 4.0
