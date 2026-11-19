@@ -66,7 +66,7 @@ void run_estimation(const Options& opt) {
              "nees_frac_above,nees_frac_below,pos_nees_mean,pos_nees_frac_in,pos_nees_frac_above,"
              "gps_nis_mean,gps_nis_frac_in,gps_nis_frac_above,range_nis_mean,range_nis_frac_in,"
              "range_nis_frac_above,range_nis_frac_below,range_updates_per_run,"
-             "gps_valid_rejected_frac,gps_outlier_rejected_frac\n";
+             "gps_valid_rejected_frac,gps_outlier_rejected_frac,gps_resets_per_run\n";
   std::ofstream series(opt.out + "/estimation_timeseries.csv");
   series << "condition,filter,t,err_mean,err_p05,err_p50,err_p95,sigma_mean,nees_drone0_mean,"
             "nees_lo,nees_hi\n";
@@ -81,7 +81,7 @@ void run_estimation(const Options& opt) {
       const int n = cfg.n_drones;
 
       double sq = 0, sq_out = 0;
-      long cnt = 0, cnt_out = 0, valid = 0, valid_rej = 0, outl = 0, outl_rej = 0;
+      long cnt = 0, cnt_out = 0, valid = 0, valid_rej = 0, outl = 0, outl_rej = 0, resets = 0;
       for (const RunResult& r : results) {
         sq += r.sq_err_sum;
         cnt += r.err_count;
@@ -91,6 +91,7 @@ void run_estimation(const Options& opt) {
         valid_rej += r.gps_valid_rejected;
         outl += r.gps_outliers;
         outl_rej += r.gps_outliers_rejected;
+        resets += r.gps_resets;
       }
       using Series = const std::vector<float>&;
       const Consistency nees =
@@ -115,7 +116,8 @@ void run_estimation(const Options& opt) {
               << fmt(rnis.cells ? rnis.frac_below : std::nan("")) << ','
               << fmt(static_cast<double>(rnis.samples) / runs, 1) << ','
               << fmt(static_cast<double>(valid_rej) / std::max(1L, valid), 5) << ','
-              << fmt(static_cast<double>(outl_rej) / std::max(1L, outl)) << '\n';
+              << fmt(static_cast<double>(outl_rej) / std::max(1L, outl)) << ','
+              << fmt(static_cast<double>(resets) / runs, 3) << '\n';
 
       // Time series over the drones that lose GPS (all drones in the nominal case).
       const int focus = cond.outage_count > 0 ? cond.outage_count : n;

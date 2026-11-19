@@ -146,7 +146,26 @@ void Simulation::gps_epoch(double t) {
     const bool spoofed = cfg_.attack == Attack::GpsSpoof && d == attacker_ && t >= attack_start_;
     if (spoofed) z += cfg_.spoof_rate * (t - attack_start_) * attack_dir_;
 
-    const UpdateInfo info = dr.ekf.update_position(z, sigma, gate3_);
+    UpdateInfo info = dr.ekf.update_position(z, sigma, gate3_);
+    // Gate lockout recovery. If the filter has become confident in a wrong
+    // position (for example it accepted an outlier as the first fix after an
+    // outage, while its covariance was still wide), every correct fix after
+    // that fails the gate and it never recovers. After `gps_reset_after`
+    // consecutive rejections, re-initialise position from this fix and
+    // re-inflate velocity, keeping the bias estimate.
+    dr.gps_rejects = info.accepted ? 0 : dr.gps_rejects + 1;
+    if (cfg_.gps_reset_after > 0 && dr.gps_rejects >= cfg_.gps_reset_after) {
+      dr.ekf.x.segment<3>(0) = z;
+      dr.ekf.P.block<3, 9>(0, 0).setZero();
+      dr.ekf.P.block<9, 3>(0, 0).setZero();
+      dr.ekf.P.block<3, 3>(0, 0) = sigma.cwiseProduct(sigma).asDiagonal();
+      dr.ekf.P.block<3, 6>(3, 3).setZero();
+      dr.ekf.P.block<6, 3>(3, 3).setZero();
+      dr.ekf.P.block<3, 3>(3, 3) = 4.0 * Mat3::Identity();  // 2 m/s
+      dr.gps_rejects = 0;
+      ++res_.gps_resets;
+      info.accepted = true;
+    }
     if (outlier) {
       ++res_.gps_outliers;
       if (!info.accepted) ++res_.gps_outliers_rejected;

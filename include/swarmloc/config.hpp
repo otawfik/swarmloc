@@ -51,6 +51,7 @@ struct Config {
 
   // --- filter ---
   FilterMode filter = FilterMode::CI;
+  int gps_reset_after = 5;   // consecutive gated-out GPS fixes before a position reset (0: never)
   double gate_prob = 0.999;  // chi-square gate keeps this fraction of valid measurements
   double init_pos_sigma = 1.0;
   double init_vel_sigma = 0.2;

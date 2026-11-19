@@ -41,7 +41,7 @@ def error_bands(results, docs):
         (axes[1], "outage_3_of_6", "Drones 0-2 lose GPS for t = 20-50 s"),
     ]:
         for f in ["solo", "ci"]:
-            d = ts[(ts.condition == cond) & (ts.filter == f)]
+            d = ts[(ts.condition == cond) & (ts["filter"] == f)]
             ax.fill_between(d.t, d.err_p05, d.err_p95, color=COLORS[f], alpha=0.15, linewidth=0)
             ax.plot(d.t, d.err_p50, color=COLORS[f], label=f"{LABELS[f]}: median, 5-95%")
             ax.plot(d.t, d.sigma_mean, color=COLORS[f], linestyle=":", linewidth=1.5,
@@ -66,12 +66,12 @@ def nees(results, docs):
         (axes[1], "outage_3_of_6", "Same, drone 0 loses GPS for t = 20-50 s"),
     ]:
         for f in ["solo", "naive", "ci"]:
-            d = ts[(ts.condition == cond) & (ts.filter == f)]
+            d = ts[(ts.condition == cond) & (ts["filter"] == f)]
             ax.plot(d.t, d.nees_drone0_mean, color=COLORS[f], label=LABELS[f], linewidth=1.5)
-        d = ts[(ts.condition == cond) & (ts.filter == "ci")]
-        ax.fill_between(d.t, d.nees_lo, d.nees_hi, color=INK2, alpha=0.18, linewidth=0,
-                        label="95% bounds for a consistent filter")
-        ax.axhline(9, color=INK2, linewidth=1, linestyle="--")
+        d = ts[(ts.condition == cond) & (ts["filter"] == "ci")]
+        ax.plot(d.t, d.nees_lo, color=INK2, linewidth=1, linestyle="--",
+                label="95% bounds for a consistent filter")
+        ax.plot(d.t, d.nees_hi, color=INK2, linewidth=1, linestyle="--")
         ax.set_yscale("log")
         ax.set_title(title, loc="left")
         ax.set_xlabel("time (s)")

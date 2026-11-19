@@ -36,6 +36,7 @@ struct RunResult {
   // --- GPS gate ---
   int gps_outliers = 0, gps_outliers_rejected = 0;
   int gps_valid = 0, gps_valid_rejected = 0;
+  int gps_resets = 0;  // gate lockout recoveries
 
   // --- separation (true positions) ---
   int collisions = 0;
@@ -90,6 +91,7 @@ class Simulation {
     double drop_start = -1.0, drop_end = -1.0;
     bool forced_outage = false;
     bool gps_disabled = false;
+    int gps_rejects = 0;  // consecutive GPS fixes rejected by the gate
     Vec3 v_cmd = Vec3::Zero();
     Vec3 bc_p = Vec3::Zero(), bc_v = Vec3::Zero();
     Mat3 bc_P = Mat3::Identity();

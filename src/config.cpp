@@ -79,6 +79,7 @@ bool apply_override(Config& cfg, const std::string& kv) {
     for (int d = 0; d < static_cast<int>(num); ++d) cfg.outage_drones.push_back(d);
     return true;
   }
+  if (key == "gps_reset_after") return set_int(cfg.gps_reset_after);
   if (key == "gate_prob") return set_num(cfg.gate_prob);
   if (key == "range_sigma") return set_num(cfg.range_sigma);
   if (key == "range_max") return set_num(cfg.range_max);
