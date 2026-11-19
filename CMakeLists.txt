@@ -41,6 +41,11 @@ target_include_directories(swarmloc PUBLIC include)
 target_link_libraries(swarmloc PUBLIC Eigen3::Eigen)
 # No FMA contraction: keeps results closer across compilers and CPUs.
 target_compile_options(swarmloc PUBLIC -Wall -Wextra -Werror -ffp-contract=off)
+# GCC 13+ at -O3 reports -Warray-bounds / -Wstringop-overflow inside Eigen's
+# vectorised fixed-size kernels (a known false positive on Eigen 3.4 headers).
+# Only those two are relaxed, only on GCC; everything else stays an error.
+target_compile_options(swarmloc PUBLIC
+  $<$<CXX_COMPILER_ID:GNU>:-Wno-array-bounds -Wno-stringop-overflow>)
 if(SWARMLOC_SANITIZE)
   target_compile_options(swarmloc PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer
                                          -fno-sanitize-recover=undefined)
