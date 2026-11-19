@@ -95,10 +95,10 @@ int main(int argc, char** argv) {
       delay += r.attacker_declared_time - r.attack_start;
     }
   }
-  const Consistency nees =
-      consistency(results, [](const RunResult& r) -> const std::vector<float>& { return r.nees9; }, 9);
-  const Consistency gnis =
-      consistency(results, [](const RunResult& r) -> const std::vector<float>& { return r.gps_nis; }, 3);
+  const Consistency nees = consistency(
+      results, [](const RunResult& r) -> const std::vector<float>& { return r.nees9; }, 9);
+  const Consistency gnis = consistency(
+      results, [](const RunResult& r) -> const std::vector<float>& { return r.gps_nis; }, 3);
   const Consistency rnis = consistency(
       results, [](const RunResult& r) -> const std::vector<float>& { return r.range_nis; }, 1);
   std::printf("runs %d  filter %s  attack %s  avoidance %s/%s\n", runs, to_string(cfg.filter),

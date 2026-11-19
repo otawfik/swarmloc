@@ -1,2 +1,4 @@
 calibration cusum_k2    thr  100.0  false alarms 168/300  spoof delay 7.05  byz delay 2.60
 calibration cusum_k2    thr  150.0  false alarms 55/300  spoof delay 7.77  byz delay 2.93
+calibration cusum_k2    thr  200.0  false alarms 13/300  spoof delay 8.26  byz delay 3.22
+calibration cusum_k2    thr  300.0  false alarms 1/300  spoof delay 9.01  byz delay 3.63

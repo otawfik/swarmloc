@@ -43,7 +43,7 @@ struct RunResult {
   double min_separation = std::numeric_limits<double>::infinity();
 
   // --- compromised drone ---
-  int attacker = -1;          // drawn every run, used only if Config::attack != None
+  int attacker = -1;  // drawn every run, used only if Config::attack != None
   double attack_start = -1.0;
   int n_declared = 0;
   bool attacker_declared = false;

@@ -63,8 +63,8 @@ UpdateInfo Ekf::update_position(const Vec3& z, const Vec3& sigma, double gate) {
   return info;
 }
 
-UpdateInfo Ekf::update_range(const Vec3& anchor, const Mat3& anchor_cov, double z,
-                             double range_var, RangeFusion fusion, double gate) {
+UpdateInfo Ekf::update_range(const Vec3& anchor, const Mat3& anchor_cov, double z, double range_var,
+                             RangeFusion fusion, double gate) {
   UpdateInfo info;
   const Vec3 d = pos() - anchor;
   const double dist = d.norm();

@@ -7,17 +7,17 @@
 namespace swarmloc {
 
 struct ImuNoise {
-  double accel_density = 0.02;      // m/s^2/sqrt(Hz), white accelerometer noise
-  double bias_walk_density = 0.005; // m/s^3/sqrt(Hz), bias random walk
+  double accel_density = 0.02;       // m/s^2/sqrt(Hz), white accelerometer noise
+  double bias_walk_density = 0.005;  // m/s^3/sqrt(Hz), bias random walk
 };
 
 enum class RangeFusion { Naive, CI };
 
 struct UpdateInfo {
   double nis = std::numeric_limits<double>::quiet_NaN();  // normalised innovation squared
-  double S = 0.0;       // innovation variance (scalar updates only)
-  double omega = 1.0;   // CI weight (range updates only)
-  bool used = false;    // CI decided the measurement carries information
+  double S = 0.0;         // innovation variance (scalar updates only)
+  double omega = 1.0;     // CI weight (range updates only)
+  bool used = false;      // CI decided the measurement carries information
   bool accepted = false;  // passed the chi-square gate and was applied
 };
 

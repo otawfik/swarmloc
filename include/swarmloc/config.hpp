@@ -36,11 +36,11 @@ struct Config {
   double gps_sigma_h = 1.0;  // m
   double gps_sigma_v = 1.5;  // m
   double gps_outlier_prob = 0.01;
-  double gps_outlier_min = 10.0;  // m
-  double gps_outlier_max = 40.0;  // m
-  double gps_dropout_prob = 0.5;  // chance each drone gets one random dropout window
-  double gps_dropout_min = 3.0;   // s
-  double gps_dropout_max = 8.0;   // s
+  double gps_outlier_min = 10.0;   // m
+  double gps_outlier_max = 40.0;   // m
+  double gps_dropout_prob = 0.5;   // chance each drone gets one random dropout window
+  double gps_dropout_min = 3.0;    // s
+  double gps_dropout_max = 8.0;    // s
   std::vector<int> outage_drones;  // forced outage for these drones...
   double outage_start = 20.0;      // ...from here
   double outage_end = 50.0;        // ...to here
@@ -78,11 +78,11 @@ struct Config {
   // --- avoidance ---
   Avoidance avoidance = Avoidance::None;
   PosSource avoid_source = PosSource::Estimated;
-  double protect_dist = 3.0;    // m, separation the avoidance tries to keep
-  double avoid_horizon = 4.0;   // s
-  double sense_range = 30.0;    // m
-  double margin_sigma = 0.0;    // extra separation = this * combined 1-sigma position uncertainty
-  double simple_climb = 2.0;    // m/s, vertical rate of the simple rule
+  double protect_dist = 3.0;   // m, separation the avoidance tries to keep
+  double avoid_horizon = 4.0;  // s
+  double sense_range = 30.0;   // m
+  double margin_sigma = 0.0;   // extra separation = this * combined 1-sigma position uncertainty
+  double simple_climb = 2.0;   // m/s, vertical rate of the simple rule
 
   // --- compromised drone ---
   Attack attack = Attack::None;
@@ -96,11 +96,11 @@ struct Config {
   // --- detection ---
   bool detection = false;
   DetectorKind detector = DetectorKind::Cusum;
-  double cusum_k = 4.0;        // reference value on the normalised squared residual
-  double cusum_h = 150.0;      // alarm threshold (calibrated on clean runs, see README)
-  double chi2_thresh = 40.0;   // single-sample alternative: alarm if nu^2/S exceeds this
-  int votes_needed = 0;        // 0: strict majority of the other drones
-  bool self_recovery = true;   // a declared (non-malicious) drone drops GPS and re-localises
+  double cusum_k = 4.0;       // reference value on the normalised squared residual
+  double cusum_h = 150.0;     // alarm threshold (calibrated on clean runs, see README)
+  double chi2_thresh = 40.0;  // single-sample alternative: alarm if nu^2/S exceeds this
+  int votes_needed = 0;       // 0: strict majority of the other drones
+  bool self_recovery = true;  // a declared (non-malicious) drone drops GPS and re-localises
 
   bool record_series = false;  // keep per-epoch NEES/NIS/error series in the result
 };

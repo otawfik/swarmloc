@@ -29,8 +29,7 @@ double max_eig(const Mat3& P) {
 }
 }  // namespace
 
-Simulation::Simulation(const Config& cfg, std::uint64_t seed)
-    : cfg_(cfg), rng_range_(seed, 1) {
+Simulation::Simulation(const Config& cfg, std::uint64_t seed) : cfg_(cfg), rng_range_(seed, 1) {
   const int n = cfg_.n_drones;
   imu_noise_ = {cfg_.accel_noise_density, cfg_.bias_walk_density};
   n_steps_ = static_cast<int>(std::lround(cfg_.duration / cfg_.dt));
@@ -75,9 +74,8 @@ Simulation::Simulation(const Config& cfg, std::uint64_t seed)
       dr.drop_start = start;
       dr.drop_end = start + len;
     }
-    dr.forced_outage =
-        std::find(cfg_.outage_drones.begin(), cfg_.outage_drones.end(), d) !=
-        cfg_.outage_drones.end();
+    dr.forced_outage = std::find(cfg_.outage_drones.begin(), cfg_.outage_drones.end(), d) !=
+                       cfg_.outage_drones.end();
 
     // Truth, and a filter initialised with an error drawn from its own P0.
     dr.p = dr.traj.a;
@@ -251,14 +249,13 @@ void Simulation::range_epoch(double t) {
 
   // 5. Cooperative update of each drone's own filter.
   if (cfg_.filter == FilterMode::Solo) return;
-  const RangeFusion fusion =
-      cfg_.filter == FilterMode::CI ? RangeFusion::CI : RangeFusion::Naive;
+  const RangeFusion fusion = cfg_.filter == FilterMode::CI ? RangeFusion::CI : RangeFusion::Naive;
   for (int i = 0; i < n; ++i) {
     for (int j = 0; j < n; ++j) {
       const double r = ranges_[i * n + j];
       if (i == j || std::isnan(r) || distrusts(i, j)) continue;
-      const UpdateInfo info =
-          drones_[i].ekf.update_range(drones_[j].bc_p, drones_[j].bc_P, r, range_var, fusion, gate1_);
+      const UpdateInfo info = drones_[i].ekf.update_range(drones_[j].bc_p, drones_[j].bc_P, r,
+                                                          range_var, fusion, gate1_);
       if (cfg_.record_series && info.used) {
         res_.range_nis[(epoch * n + i) * n + j] = static_cast<float>(info.nis);
       }

@@ -93,10 +93,14 @@ void run_estimation(const Options& opt) {
         outl_rej += r.gps_outliers_rejected;
       }
       using Series = const std::vector<float>&;
-      const Consistency nees = consistency(results, [](const RunResult& r) -> Series { return r.nees9; }, 9);
-      const Consistency pnees = consistency(results, [](const RunResult& r) -> Series { return r.nees3; }, 3);
-      const Consistency gnis = consistency(results, [](const RunResult& r) -> Series { return r.gps_nis; }, 3);
-      const Consistency rnis = consistency(results, [](const RunResult& r) -> Series { return r.range_nis; }, 1);
+      const Consistency nees =
+          consistency(results, [](const RunResult& r) -> Series { return r.nees9; }, 9);
+      const Consistency pnees =
+          consistency(results, [](const RunResult& r) -> Series { return r.nees3; }, 3);
+      const Consistency gnis =
+          consistency(results, [](const RunResult& r) -> Series { return r.gps_nis; }, 3);
+      const Consistency rnis =
+          consistency(results, [](const RunResult& r) -> Series { return r.range_nis; }, 1);
 
       summary << cond.name << ',' << to_string(filter) << ',' << runs << ','
               << fmt(std::sqrt(sq / cnt)) << ','
@@ -149,7 +153,7 @@ void run_estimation(const Options& opt) {
 // ----------------------------------------------------------------- detection
 struct DetectionStats {
   int runs = 0;
-  int detected = 0;           // attacker declared
+  int detected = 0;              // attacker declared
   int honest_declared_runs = 0;  // runs in which at least one honest drone was declared
   double median_delay = std::nan(""), p90_delay = std::nan("");
   double honest_rmse = 0, honest_max_p95 = 0;
@@ -228,15 +232,14 @@ void run_calibration(const Options& opt) {
       const DetectionStats byz =
           detection_stats(run_many(cfg, kCalibrationSeed, runs, opt.threads), true);
       const Interval ci = wilson(clean.honest_declared_runs, runs);
-      out << grid.name << ',' << fmt(thr, 1) << ',' << runs << ','
-          << clean.honest_declared_runs << ','
-          << fmt(static_cast<double>(clean.honest_declared_runs) / runs) << ',' << fmt(ci.lo)
+      out << grid.name << ',' << fmt(thr, 1) << ',' << runs << ',' << clean.honest_declared_runs
+          << ',' << fmt(static_cast<double>(clean.honest_declared_runs) / runs) << ',' << fmt(ci.lo)
           << ',' << fmt(ci.hi) << ',' << fmt(static_cast<double>(spoof.detected) / runs) << ','
           << fmt(spoof.median_delay, 2) << ',' << fmt(static_cast<double>(byz.detected) / runs)
           << ',' << fmt(byz.median_delay, 2) << '\n';
-      std::printf("calibration %-11s thr %6.1f  false alarms %d/%d  spoof delay %.2f  byz delay %.2f\n",
-                  grid.name, thr, clean.honest_declared_runs, runs, spoof.median_delay,
-                  byz.median_delay);
+      std::printf(
+          "calibration %-11s thr %6.1f  false alarms %d/%d  spoof delay %.2f  byz delay %.2f\n",
+          grid.name, thr, clean.honest_declared_runs, runs, spoof.median_delay, byz.median_delay);
       std::fflush(stdout);
     }
   }
@@ -262,8 +265,8 @@ void run_detection(const Options& opt) {
       const Interval det = wilson(s.detected, runs);
       const Interval fa = wilson(s.honest_declared_runs, runs);
       out << to_string(attack) << ',' << (detection ? "on" : "off") << ',' << runs << ','
-          << fmt(static_cast<double>(s.detected) / runs) << ',' << fmt(det.lo) << ','
-          << fmt(det.hi) << ',' << fmt(s.median_delay, 2) << ',' << fmt(s.p90_delay, 2) << ','
+          << fmt(static_cast<double>(s.detected) / runs) << ',' << fmt(det.lo) << ',' << fmt(det.hi)
+          << ',' << fmt(s.median_delay, 2) << ',' << fmt(s.p90_delay, 2) << ','
           << s.honest_declared_runs << ','
           << fmt(static_cast<double>(s.honest_declared_runs) / runs) << ',' << fmt(fa.lo) << ','
           << fmt(fa.hi) << ',' << fmt(s.honest_rmse) << ',' << fmt(s.honest_max_p95, 3) << ','
@@ -272,18 +275,18 @@ void run_detection(const Options& opt) {
       if (detection && attack != Attack::None) {
         for (std::size_t i = 0; i < results.size(); ++i) {
           const RunResult& r = results[i];
-          times << to_string(attack) << ',' << kEvalSeed + i << ',' << fmt(r.attack_start, 2)
-                << ','
+          times << to_string(attack) << ',' << kEvalSeed + i << ',' << fmt(r.attack_start, 2) << ','
                 << fmt(r.attacker_declared ? r.attacker_declared_time - r.attack_start
                                            : std::nan(""),
                        2)
                 << '\n';
         }
       }
-      std::printf("detection %-9s det=%-3s detected %d/%d  median delay %.2f  honest rmse %.3f  "
-                  "collisions/1000 %.1f\n",
-                  to_string(attack), detection ? "on" : "off", s.detected, runs, s.median_delay,
-                  s.honest_rmse, s.collisions_per_1000);
+      std::printf(
+          "detection %-9s det=%-3s detected %d/%d  median delay %.2f  honest rmse %.3f  "
+          "collisions/1000 %.1f\n",
+          to_string(attack), detection ? "on" : "off", s.detected, runs, s.median_delay,
+          s.honest_rmse, s.collisions_per_1000);
       std::fflush(stdout);
     }
   }
@@ -324,7 +327,7 @@ void run_collision(const Options& opt) {
     double margin;
   };
   const Variant variants[] = {
-      {Avoidance::None, PosSource::Estimated, 0.0},  {Avoidance::Simple, PosSource::Truth, 0.0},
+      {Avoidance::None, PosSource::Estimated, 0.0},   {Avoidance::Simple, PosSource::Truth, 0.0},
       {Avoidance::Simple, PosSource::Estimated, 0.0}, {Avoidance::Orca, PosSource::Truth, 0.0},
       {Avoidance::Orca, PosSource::Estimated, 0.0},   {Avoidance::Orca, PosSource::Estimated, 2.0},
   };
@@ -355,8 +358,8 @@ void run_collision(const Options& opt) {
           << fmt(static_cast<double>(coll_runs) / runs) << ',' << fmt(ci.lo) << ',' << fmt(ci.hi)
           << ',' << fmt(p05, 3) << ',' << fmt(p50, 3) << '\n';
       std::printf("collision %-13s %-6s %-9s margin %.1f  collisions/1000 %.1f  near/1000 %.1f\n",
-                  cond, to_string(v.avoidance), to_string(v.source), v.margin,
-                  1000.0 * coll / runs, 1000.0 * near / runs);
+                  cond, to_string(v.avoidance), to_string(v.source), v.margin, 1000.0 * coll / runs,
+                  1000.0 * near / runs);
       std::fflush(stdout);
     }
   }

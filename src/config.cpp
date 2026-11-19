@@ -6,25 +6,34 @@ namespace swarmloc {
 
 const char* to_string(FilterMode m) {
   switch (m) {
-    case FilterMode::Solo: return "solo";
-    case FilterMode::Naive: return "naive";
-    case FilterMode::CI: return "ci";
+    case FilterMode::Solo:
+      return "solo";
+    case FilterMode::Naive:
+      return "naive";
+    case FilterMode::CI:
+      return "ci";
   }
   return "?";
 }
 const char* to_string(Attack a) {
   switch (a) {
-    case Attack::None: return "none";
-    case Attack::GpsSpoof: return "gps_spoof";
-    case Attack::Byzantine: return "byzantine";
+    case Attack::None:
+      return "none";
+    case Attack::GpsSpoof:
+      return "gps_spoof";
+    case Attack::Byzantine:
+      return "byzantine";
   }
   return "?";
 }
 const char* to_string(Avoidance a) {
   switch (a) {
-    case Avoidance::None: return "none";
-    case Avoidance::Simple: return "simple";
-    case Avoidance::Orca: return "orca";
+    case Avoidance::None:
+      return "none";
+    case Avoidance::Simple:
+      return "simple";
+    case Avoidance::Orca:
+      return "orca";
   }
   return "?";
 }
