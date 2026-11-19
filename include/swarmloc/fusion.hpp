@@ -26,7 +26,8 @@ Fused ci_fuse(const Vec3& xa, const Mat3& Pa, const Vec3& xb, const Mat3& Pb);
 //   a = h_i P_i h_i^T   (own-state variance seen through the measurement)
 //   c = h_j P_j h_j^T   (neighbour's variance seen through the measurement)
 //   r = var(v), independent of both
-//   n = dimension of the own state
+//   n = dimension of the block whose determinant is minimised (the update
+//       of an n-dim block with one scalar measurement)
 // The joint covariance is bounded by blkdiag(P_i / w, P_j / (1-w)). A Kalman
 // update against that bound has
 //   det(P+) = w^-n det(P_i) (c/(1-w) + r) / (a/w + c/(1-w) + r),

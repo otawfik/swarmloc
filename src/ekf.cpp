@@ -88,6 +88,12 @@ UpdateInfo Ekf::update_range(const Vec3& anchor, const Mat3& anchor_cov, double 
   double omega = 1.0;
   double r_eff = c + range_var;
   if (fusion == RangeFusion::CI) {
+    // Any w in (0, 1] gives a consistent update. The bound inflates the WHOLE
+    // own covariance by 1/w, including velocity and bias, which one range
+    // barely corrects, so w must be chosen on the full 9-state determinant.
+    // Choosing it on the position block alone (n = 3) was tried: velocity and
+    // bias variance then grow by 1/w at every range epoch and the filter
+    // diverges (position RMSE in the kilometres over 100 runs).
     omega = ci_scalar_omega(a, c, range_var, 9);
     info.omega = omega;
     if (omega >= 1.0 && c > 0.0) return info;  // no information under the CI bound
