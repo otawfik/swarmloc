@@ -248,23 +248,35 @@ void run_calibration(const Options& opt) {
 void run_detection(const Options& opt) {
   const int runs = scaled(opt, 1000);
   std::ofstream out(opt.out + "/detection_summary.csv");
-  out << "attack,detection,runs,detect_rate,detect_lo,detect_hi,median_delay_s,p90_delay_s,"
+  out << "attack,detection,detector,runs,detect_rate,detect_lo,detect_hi,median_delay_s,p90_delay_"
+         "s,"
          "honest_declared_runs,honest_declared_rate,honest_declared_lo,honest_declared_hi,"
          "honest_rmse_m,honest_max_err_p95_m,collisions_per_1000,near_misses_per_1000,"
          "attacker_offcourse_median_m,track_rmse_m\n";
   std::ofstream times(opt.out + "/detection_times.csv");
-  times << "attack,seed,attack_start_s,delay_s\n";
+  times << "attack,detector,seed,attack_start_s,delay_s\n";
   const Attack attacks[] = {Attack::None, Attack::GpsSpoof, Attack::Byzantine};
+  // Detector settings fixed from detector_calibration.csv (calibration seeds):
+  // the lowest threshold with no false declaration in 300 clean runs.
+  struct Variant {
+    bool detection;
+    DetectorKind kind;
+  };
+  const Variant variants[] = {
+      {false, DetectorKind::Cusum}, {true, DetectorKind::Cusum}, {true, DetectorKind::Chi2}};
   for (Attack attack : attacks) {
-    for (bool detection : {false, true}) {
+    for (const Variant& v : variants) {
+      const bool detection = v.detection;
       Config cfg = base_config();
       cfg.attack = attack;
       cfg.detection = detection;
+      cfg.detector = v.kind;
       const auto results = run_many(cfg, kEvalSeed, runs, opt.threads);
       const DetectionStats s = detection_stats(results, attack != Attack::None);
       const Interval det = wilson(s.detected, runs);
       const Interval fa = wilson(s.honest_declared_runs, runs);
-      out << to_string(attack) << ',' << (detection ? "on" : "off") << ',' << runs << ','
+      out << to_string(attack) << ',' << (detection ? "on" : "off") << ','
+          << (detection ? to_string(v.kind) : "-") << ',' << runs << ','
           << fmt(static_cast<double>(s.detected) / runs) << ',' << fmt(det.lo) << ',' << fmt(det.hi)
           << ',' << fmt(s.median_delay, 2) << ',' << fmt(s.p90_delay, 2) << ','
           << s.honest_declared_runs << ','
@@ -275,7 +287,8 @@ void run_detection(const Options& opt) {
       if (detection && attack != Attack::None) {
         for (std::size_t i = 0; i < results.size(); ++i) {
           const RunResult& r = results[i];
-          times << to_string(attack) << ',' << kEvalSeed + i << ',' << fmt(r.attack_start, 2) << ','
+          times << to_string(attack) << ',' << to_string(v.kind) << ',' << kEvalSeed + i << ','
+                << fmt(r.attack_start, 2) << ','
                 << fmt(r.attacker_declared ? r.attacker_declared_time - r.attack_start
                                            : std::nan(""),
                        2)
@@ -295,22 +308,25 @@ void run_detection(const Options& opt) {
 void run_spoof_rate(const Options& opt) {
   const int runs = scaled(opt, 300);
   std::ofstream out(opt.out + "/spoof_rate_sweep.csv");
-  out << "spoof_rate_mps,runs,detect_rate,detect_lo,detect_hi,median_delay_s,p90_delay_s,"
+  out << "detector,spoof_rate_mps,runs,detect_rate,detect_lo,detect_hi,median_delay_s,p90_delay_s,"
          "median_offset_at_detection_m,honest_declared_runs\n";
-  for (double rate : {0.05, 0.1, 0.2, 0.3, 0.5, 1.0, 2.0}) {
-    Config cfg = base_config();
-    cfg.attack = Attack::GpsSpoof;
-    cfg.detection = true;
-    cfg.spoof_rate = rate;
-    const DetectionStats s = detection_stats(run_many(cfg, kEvalSeed, runs, opt.threads), true);
-    const Interval det = wilson(s.detected, runs);
-    out << fmt(rate, 2) << ',' << runs << ',' << fmt(static_cast<double>(s.detected) / runs) << ','
-        << fmt(det.lo) << ',' << fmt(det.hi) << ',' << fmt(s.median_delay, 2) << ','
-        << fmt(s.p90_delay, 2) << ',' << fmt(rate * s.median_delay, 2) << ','
-        << s.honest_declared_runs << '\n';
-    std::printf("spoof_rate %.2f m/s  detected %d/%d  median delay %.2f s\n", rate, s.detected,
-                runs, s.median_delay);
-    std::fflush(stdout);
+  for (DetectorKind kind : {DetectorKind::Cusum, DetectorKind::Chi2}) {
+    for (double rate : {0.05, 0.1, 0.2, 0.3, 0.5, 1.0, 2.0}) {
+      Config cfg = base_config();
+      cfg.attack = Attack::GpsSpoof;
+      cfg.detection = true;
+      cfg.detector = kind;
+      cfg.spoof_rate = rate;
+      const DetectionStats s = detection_stats(run_many(cfg, kEvalSeed, runs, opt.threads), true);
+      const Interval det = wilson(s.detected, runs);
+      out << to_string(kind) << ',' << fmt(rate, 2) << ',' << runs << ','
+          << fmt(static_cast<double>(s.detected) / runs) << ',' << fmt(det.lo) << ',' << fmt(det.hi)
+          << ',' << fmt(s.median_delay, 2) << ',' << fmt(s.p90_delay, 2) << ','
+          << fmt(rate * s.median_delay, 2) << ',' << s.honest_declared_runs << '\n';
+      std::printf("spoof_rate %-5s %.2f m/s  detected %d/%d  median delay %.2f s\n",
+                  to_string(kind), rate, s.detected, runs, s.median_delay);
+      std::fflush(stdout);
+    }
   }
 }
 
