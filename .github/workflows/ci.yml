@@ -1,0 +1,58 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libeigen3-dev
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build
+      - name: Unit tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Short Monte Carlo sweep
+        run: ./build/sweep --quick --out results/ci
+      - name: Compare with committed quick results
+        run: python3 analysis/check_quick.py results/quick results/ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quick-sweep
+          path: results/ci
+
+  sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libeigen3-dev
+      - name: Configure (ASan + UBSan)
+        run: cmake -S . -B build-san -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSWARMLOC_SANITIZE=ON
+      - name: Build
+        run: cmake --build build-san
+      - name: Unit tests under sanitizers
+        env:
+          ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: ./build-san/unit_tests
+      - name: Short simulation under sanitizers
+        env:
+          ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: ./build-san/simulate --runs 4 attack=byzantine detection=on avoidance=orca
+
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: clang-format check
+        run: |
+          pip install clang-format==19.1.7
+          clang-format --dry-run --Werror include/swarmloc/*.hpp src/*.cpp apps/*.cpp tests/*.cpp
