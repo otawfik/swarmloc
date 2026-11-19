@@ -89,7 +89,7 @@ def detection(results, docs):
     ax = axes[0]
     for attack, color, label in [("gps_spoof", COLORS["solo"], "GPS spoof, 0.3 m/s walk-off"),
                                  ("byzantine", COLORS["naive"], "Byzantine, lie grows 1 m/s")]:
-        d = times[times.attack == attack].delay_s
+        d = times[(times.attack == attack) & (times.detector == "cusum")].delay_s
         n = len(d)
         x = np.sort(d.dropna().values)
         y = np.arange(1, len(x) + 1) / n
@@ -102,17 +102,18 @@ def detection(results, docs):
     ax.legend(loc="lower right", fontsize=8)
 
     ax = axes[1]
-    ax.plot(rate.spoof_rate_mps, rate.median_delay_s, color=COLORS["solo"], marker="o",
-            markersize=5, label="median delay")
-    ax.fill_between(rate.spoof_rate_mps, rate.median_delay_s, rate.p90_delay_s,
-                    color=COLORS["solo"], alpha=0.15, linewidth=0, label="median to 90th pct")
-    for _, r in rate.iterrows():
-        ax.annotate(f"{r.median_offset_at_detection_m:.1f} m", (r.spoof_rate_mps, r.median_delay_s),
-                    textcoords="offset points", xytext=(4, 6), fontsize=8, color=INK2)
+    for det, color, name in [("cusum", COLORS["solo"], "CUSUM (k=4, h=150)"),
+                             ("chi2", COLORS["naive"], "single-sample (s >= 16)")]:
+        d = rate[rate.detector == det]
+        ax.plot(d.spoof_rate_mps, d.median_delay_s, color=color, marker="o", markersize=5,
+                label=f"{name}: median")
+        ax.fill_between(d.spoof_rate_mps, d.median_delay_s, d.p90_delay_s, color=color,
+                        alpha=0.12, linewidth=0)
+    ax.set_yscale("log")
     ax.set_xscale("log")
     ax.set_xlabel("spoof walk-off rate (m/s, log scale)")
-    ax.set_ylabel("seconds to declare")
-    ax.set_title("Slower spoofs take longer (labels: offset when caught)", loc="left")
+    ax.set_ylabel("seconds to declare (log)")
+    ax.set_title("Time to declare vs spoof rate (band: median to p90)", loc="left")
     ax.legend(loc="upper right", fontsize=8)
     fig.tight_layout()
     fig.savefig(docs / "detection.png", dpi=150)

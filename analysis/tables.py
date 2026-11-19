@@ -72,7 +72,7 @@ def main(res):
     for r in det:
         attacked = r["attack"] != "none"
         body.append([
-            ATTACK[r["attack"]], r["detection"],
+            ATTACK[r["attack"]], {"-": "off", "cusum": "CUSUM", "chi2": "single-sample"}[r["detector"]],
             (f"{pct(r['detect_rate'])} [{pct(r['detect_lo'])}, {pct(r['detect_hi'])}]"
              if attacked and r["detection"] == "on" else "-"),
             r["median_delay_s"] if r["median_delay_s"] != "nan" else "-",
@@ -81,16 +81,18 @@ def main(res):
             f"{float(r['honest_rmse_m']):.2f}", f"{float(r['honest_max_err_p95_m']):.2f}",
             r["collisions_per_1000"],
         ])
-    print(table(["attack", "detection", "detected [95% CI]", "median delay (s)",
+    print(table(["attack", "detector", "detected [95% CI]", "median delay (s)",
                  "p90 delay (s)", "runs with an honest drone declared",
                  "honest RMSE after onset (m)", "honest worst error, p95 of runs (m)",
                  "collisions / 1,000 runs"], body))
 
     sr = rows(res / "spoof_rate_sweep.csv")
+    sr.sort(key=lambda r: (float(r["spoof_rate_mps"]), r["detector"] != "cusum"))
     print(f"\n### GPS spoof walk-off rate ({sr[0]['runs']} runs per row)\n")
-    body = [[r["spoof_rate_mps"], pct(r["detect_rate"]), r["median_delay_s"], r["p90_delay_s"],
+    body = [[r["spoof_rate_mps"], {"cusum": "CUSUM", "chi2": "single-sample"}[r["detector"]],
+             pct(r["detect_rate"]), r["median_delay_s"], r["p90_delay_s"],
              r["median_offset_at_detection_m"], r["honest_declared_runs"]] for r in sr]
-    print(table(["rate (m/s)", "detected within the run", "median delay (s)", "p90 delay (s)",
+    print(table(["rate (m/s)", "detector", "detected within the run", "median delay (s)", "p90 delay (s)",
                  "spoof offset at median delay (m)", "runs with an honest drone declared"], body))
 
     col = rows(res / "collision_summary.csv")
