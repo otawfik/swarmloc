@@ -96,8 +96,8 @@ struct Config {
   // --- detection ---
   bool detection = false;
   DetectorKind detector = DetectorKind::Cusum;
-  double cusum_k = 3.0;        // reference value on the normalised squared residual
-  double cusum_h = 60.0;       // alarm threshold (calibrated on clean runs, see README)
+  double cusum_k = 4.0;        // reference value on the normalised squared residual
+  double cusum_h = 150.0;      // alarm threshold (calibrated on clean runs, see README)
   double chi2_thresh = 40.0;   // single-sample alternative: alarm if nu^2/S exceeds this
   int votes_needed = 0;        // 0: strict majority of the other drones
   bool self_recovery = true;   // a declared (non-malicious) drone drops GPS and re-localises
