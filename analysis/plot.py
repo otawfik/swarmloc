@@ -4,7 +4,7 @@
 
 The replay GIF needs a per-epoch trace from one seed:
 
-    ./build/simulate --seed 3 --trace results/replay_trace.csv \
+    ./build/simulate --seed 5 --trace results/replay_trace.csv \
         attack=byzantine detection=on avoidance=orca
 """
 import argparse
