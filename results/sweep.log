@@ -1,19 +1,37 @@
 estimation nominal        solo  rmse 0.741  nees 9.07 (in 0.943)
-estimation nominal        naive rmse 87.898  nees 60863.87 (in 0.002)
+estimation nominal        naive rmse 5.025  nees 10031.71 (in 0.002)
 estimation nominal        ci    rmse 0.721  nees 9.03 (in 0.958)
-estimation outage_3_of_6  solo  rmse 5.231  nees 9.55 (in 0.875)
-estimation outage_3_of_6  naive rmse 88.129  nees 60922.94 (in 0.002)
-estimation outage_3_of_6  ci    rmse 2.850  nees 8.92 (in 0.687)
-estimation outage_all     solo  rmse 7.444  nees 10.10 (in 0.776)
-estimation outage_all     naive rmse 88.473  nees 59698.81 (in 0.002)
-estimation outage_all     ci    rmse 7.392  nees 10.83 (in 0.805)
+estimation outage_3_of_6  solo  rmse 5.101  nees 9.14 (in 0.933)
+estimation outage_3_of_6  naive rmse 31.643  nees 18821.87 (in 0.002)
+estimation outage_3_of_6  ci    rmse 2.572  nees 8.39 (in 0.698)
+estimation outage_all     solo  rmse 7.273  nees 9.24 (in 0.889)
+estimation outage_all     naive rmse 46.059  nees 31119.51 (in 0.002)
+estimation outage_all     ci    rmse 7.220  nees 9.18 (in 0.925)
+calibration cusum_k2    thr  100.0  false alarms 168/300  spoof delay 7.05  byz delay 2.60
+calibration cusum_k2    thr  150.0  false alarms 55/300  spoof delay 7.77  byz delay 2.93
+calibration cusum_k2    thr  200.0  false alarms 13/300  spoof delay 8.26  byz delay 3.22
+calibration cusum_k2    thr  300.0  false alarms 1/300  spoof delay 9.01  byz delay 3.63
+calibration cusum_k2    thr  450.0  false alarms 0/300  spoof delay 9.97  byz delay 4.11
+calibration cusum_k2    thr  700.0  false alarms 0/300  spoof delay 11.03  byz delay 4.78
+calibration cusum_k4    thr   40.0  false alarms 145/300  spoof delay 6.89  byz delay 2.30
+calibration cusum_k4    thr   60.0  false alarms 60/300  spoof delay 7.35  byz delay 2.55
+calibration cusum_k4    thr   80.0  false alarms 21/300  spoof delay 7.64  byz delay 2.72
+calibration cusum_k4    thr  100.0  false alarms 11/300  spoof delay 7.93  byz delay 2.90
+calibration cusum_k4    thr  150.0  false alarms 0/300  spoof delay 8.49  byz delay 3.21
+calibration cusum_k4    thr  250.0  false alarms 0/300  spoof delay 9.35  byz delay 3.64
+calibration chi2_single thr    6.0  false alarms 300/300  spoof delay 4.91  byz delay 1.33
+calibration chi2_single thr    8.0  false alarms 268/300  spoof delay 6.25  byz delay 1.80
+calibration chi2_single thr   10.0  false alarms 98/300  spoof delay 6.70  byz delay 2.04
+calibration chi2_single thr   12.0  false alarms 12/300  spoof delay 7.28  byz delay 2.34
+calibration chi2_single thr   16.0  false alarms 0/300  spoof delay 8.03  byz delay 2.74
+calibration chi2_single thr   20.0  false alarms 0/300  spoof delay 8.93  byz delay 3.02
 detection none      det=off detected 0/1000  median delay nan  honest rmse 0.667  collisions/1000 13.0
 detection none      det=on  detected 0/1000  median delay nan  honest rmse 0.770  collisions/1000 14.0
 detection none      det=on  detected 0/1000  median delay nan  honest rmse 0.718  collisions/1000 13.0
-detection gps_spoof det=off detected 0/1000  median delay nan  honest rmse 0.686  collisions/1000 194.0
+detection gps_spoof det=off detected 0/1000  median delay nan  honest rmse 0.676  collisions/1000 195.0
 detection gps_spoof det=on  detected 1000/1000  median delay 8.42  honest rmse 0.819  collisions/1000 43.0
 detection gps_spoof det=on  detected 1000/1000  median delay 8.19  honest rmse 0.745  collisions/1000 42.0
-detection byzantine det=off detected 0/1000  median delay nan  honest rmse 1.120  collisions/1000 21.0
+detection byzantine det=off detected 0/1000  median delay nan  honest rmse 0.692  collisions/1000 21.0
 detection byzantine det=on  detected 1000/1000  median delay 3.17  honest rmse 0.771  collisions/1000 10.0
 detection byzantine det=on  detected 1000/1000  median delay 2.64  honest rmse 0.718  collisions/1000 12.0
 spoof_rate cusum 0.05 m/s  detected 275/300  median delay 29.00 s
@@ -21,15 +39,55 @@ spoof_rate cusum 0.10 m/s  detected 300/300  median delay 17.57 s
 spoof_rate cusum 0.20 m/s  detected 300/300  median delay 10.74 s
 spoof_rate cusum 0.30 m/s  detected 300/300  median delay 8.45 s
 spoof_rate cusum 0.50 m/s  detected 300/300  median delay 6.30 s
-spoof_rate cusum 1.00 m/s  detected 297/300  median delay 4.37 s
-spoof_rate cusum 2.00 m/s  detected 281/300  median delay 3.18 s
+spoof_rate cusum 1.00 m/s  detected 300/300  median delay 4.38 s
+spoof_rate cusum 2.00 m/s  detected 300/300  median delay 3.22 s
 spoof_rate chi2  0.05 m/s  detected 242/300  median delay 32.81 s
 spoof_rate chi2  0.10 m/s  detected 300/300  median delay 19.32 s
 spoof_rate chi2  0.20 m/s  detected 300/300  median delay 10.83 s
 spoof_rate chi2  0.30 m/s  detected 300/300  median delay 8.19 s
 spoof_rate chi2  0.50 m/s  detected 300/300  median delay 5.88 s
-spoof_rate chi2  1.00 m/s  detected 297/300  median delay 3.88 s
-spoof_rate chi2  2.00 m/s  detected 279/300  median delay 2.63 s
+spoof_rate chi2  1.00 m/s  detected 300/300  median delay 3.88 s
+spoof_rate chi2  2.00 m/s  detected 300/300  median delay 2.68 s
+attack_magnitude byz_bias   0.25 m   cusum detected 2/500  median delay 33.06 s  honest rmse 0.776 (no detection 0.668)
+attack_magnitude byz_bias   0.25 m   chi2  detected 0/500  median delay nan s  honest rmse 0.668 (no detection 0.668)
+attack_magnitude byz_bias   0.50 m   cusum detected 31/500  median delay 28.12 s  honest rmse 0.776 (no detection 0.668)
+attack_magnitude byz_bias   0.50 m   chi2  detected 3/500  median delay 31.51 s  honest rmse 0.675 (no detection 0.668)
+attack_magnitude byz_bias   1.00 m   cusum detected 354/500  median delay 18.85 s  honest rmse 0.776 (no detection 0.668)
+attack_magnitude byz_bias   1.00 m   chi2  detected 173/500  median delay 24.88 s  honest rmse 0.675 (no detection 0.668)
+attack_magnitude byz_bias   2.00 m   cusum detected 499/500  median delay 2.94 s  honest rmse 0.776 (no detection 0.669)
+attack_magnitude byz_bias   2.00 m   chi2  detected 500/500  median delay 3.81 s  honest rmse 0.668 (no detection 0.669)
+attack_magnitude byz_bias   3.00 m   cusum detected 500/500  median delay 0.99 s  honest rmse 0.776 (no detection 0.670)
+attack_magnitude byz_bias   3.00 m   chi2  detected 500/500  median delay 0.08 s  honest rmse 0.668 (no detection 0.670)
+attack_magnitude byz_bias   5.00 m   cusum detected 500/500  median delay 0.30 s  honest rmse 0.776 (no detection 0.673)
+attack_magnitude byz_bias   5.00 m   chi2  detected 500/500  median delay 0.05 s  honest rmse 0.668 (no detection 0.673)
+attack_magnitude byz_bias   8.00 m   cusum detected 500/500  median delay 0.12 s  honest rmse 0.765 (no detection 0.681)
+attack_magnitude byz_bias   8.00 m   chi2  detected 500/500  median delay 0.05 s  honest rmse 0.668 (no detection 0.681)
+attack_magnitude byz_bias  12.00 m   cusum detected 500/500  median delay 0.06 s  honest rmse 0.776 (no detection 0.700)
+attack_magnitude byz_bias  12.00 m   chi2  detected 500/500  median delay 0.05 s  honest rmse 0.668 (no detection 0.700)
+attack_magnitude byzantine  0.05 m/s cusum detected 461/500  median delay 29.31 s  honest rmse 0.776 (no detection 0.668)
+attack_magnitude byzantine  0.05 m/s chi2  detected 401/500  median delay 32.21 s  honest rmse 0.668 (no detection 0.668)
+attack_magnitude byzantine  0.10 m/s cusum detected 500/500  median delay 17.49 s  honest rmse 0.776 (no detection 0.669)
+attack_magnitude byzantine  0.10 m/s chi2  detected 500/500  median delay 19.63 s  honest rmse 0.668 (no detection 0.669)
+attack_magnitude byzantine  0.20 m/s cusum detected 500/500  median delay 10.39 s  honest rmse 0.776 (no detection 0.672)
+attack_magnitude byzantine  0.20 m/s chi2  detected 500/500  median delay 10.75 s  honest rmse 0.668 (no detection 0.672)
+attack_magnitude byzantine  0.50 m/s cusum detected 500/500  median delay 5.33 s  honest rmse 0.776 (no detection 0.687)
+attack_magnitude byzantine  0.50 m/s chi2  detected 500/500  median delay 5.12 s  honest rmse 0.668 (no detection 0.687)
+attack_magnitude byzantine  1.00 m/s cusum detected 500/500  median delay 3.14 s  honest rmse 0.776 (no detection 0.693)
+attack_magnitude byzantine  1.00 m/s chi2  detected 500/500  median delay 2.61 s  honest rmse 0.668 (no detection 0.693)
+attack_magnitude byzantine  2.00 m/s cusum detected 500/500  median delay 1.90 s  honest rmse 0.776 (no detection 0.696)
+attack_magnitude byzantine  2.00 m/s chi2  detected 500/500  median delay 1.38 s  honest rmse 0.668 (no detection 0.696)
+attack_magnitude replay     0.10 s   cusum detected 11/500  median delay 29.26 s  honest rmse 0.776 (no detection 0.668)
+attack_magnitude replay     0.10 s   chi2  detected 3/500  median delay 30.76 s  honest rmse 0.668 (no detection 0.668)
+attack_magnitude replay     0.20 s   cusum detected 234/500  median delay 23.43 s  honest rmse 0.776 (no detection 0.668)
+attack_magnitude replay     0.20 s   chi2  detected 143/500  median delay 24.24 s  honest rmse 0.668 (no detection 0.668)
+attack_magnitude replay     0.50 s   cusum detected 500/500  median delay 7.23 s  honest rmse 0.776 (no detection 0.669)
+attack_magnitude replay     0.50 s   chi2  detected 500/500  median delay 7.06 s  honest rmse 0.668 (no detection 0.669)
+attack_magnitude replay     1.00 s   cusum detected 500/500  median delay 3.61 s  honest rmse 0.776 (no detection 0.670)
+attack_magnitude replay     1.00 s   chi2  detected 500/500  median delay 2.60 s  honest rmse 0.668 (no detection 0.670)
+attack_magnitude replay     2.00 s   cusum detected 500/500  median delay 1.06 s  honest rmse 0.776 (no detection 0.676)
+attack_magnitude replay     2.00 s   chi2  detected 500/500  median delay 0.10 s  honest rmse 0.668 (no detection 0.676)
+attack_magnitude replay     4.00 s   cusum detected 500/500  median delay 0.21 s  honest rmse 0.776 (no detection 0.683)
+attack_magnitude replay     4.00 s   chi2  detected 500/500  median delay 0.07 s  honest rmse 0.668 (no detection 0.683)
 collision nominal       none   estimated margin 0.0  collisions/1000 8983.0  near/1000 23395.0
 collision nominal       simple truth     margin 0.0  collisions/1000 1637.0  near/1000 9829.0
 collision nominal       simple estimated margin 0.0  collisions/1000 2155.0  near/1000 10551.0

@@ -1,0 +1,20 @@
+# machine: Apple M3 laptop with other jobs running; compiler: Apple LLVM 16.0.0 (clang-1600.0.26.6); hardware threads: 8; reps: 5
+part,n_drones,stack,threads,runs,sim_seconds,wall_s_best,wall_s_median,steps_per_s,drone_steps_per_s,realtime_factor,runs_per_s
+single_run,3,ekf_only,1,1,60,0.0055,0.0059,1099035,3297105,10990.4,
+single_run,3,ci_fusion,1,1,60,0.0071,0.0073,850365,2551096,8503.7,
+single_run,3,full_stack,1,1,60,0.0077,0.0078,777076,2331229,7770.8,
+single_run,6,ekf_only,1,1,60,0.0108,0.0119,556631,3339789,5566.3,
+single_run,6,ci_fusion,1,1,60,0.0198,0.0209,303314,1819882,3033.1,
+single_run,6,full_stack,1,1,60,0.0219,0.0238,274190,1645141,2741.9,
+single_run,12,ekf_only,1,1,60,0.0234,0.0255,256103,3073235,2561.0,
+single_run,12,ci_fusion,1,1,60,0.0596,0.0628,100724,1208690,1007.2,
+single_run,12,full_stack,1,1,60,0.0863,0.0955,69562,834747,695.6,
+single_run,24,ekf_only,1,1,60,0.0481,0.0488,124734,2993620,1247.3,
+single_run,24,ci_fusion,1,1,60,0.1987,0.2021,30194,724646,301.9,
+single_run,24,full_stack,1,1,60,1.0435,1.3670,5750,138003,57.5,
+single_run,48,ekf_only,1,1,60,0.1092,0.1162,54965,2638301,549.6,
+single_run,48,ci_fusion,1,1,60,0.5568,0.5741,10775,517198,107.7,
+single_run,48,full_stack,1,1,60,1.2388,1.3129,4843,232475,48.4,
+monte_carlo,6,full_stack,1,96,60,2.2446,2.2602,,,,42.8
+monte_carlo,6,full_stack,2,96,60,1.3311,1.4289,,,,72.1
+monte_carlo,6,full_stack,4,96,60,0.8569,1.3566,,,,112.0
