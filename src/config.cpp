@@ -23,6 +23,10 @@ const char* to_string(Attack a) {
       return "gps_spoof";
     case Attack::Byzantine:
       return "byzantine";
+    case Attack::ByzBias:
+      return "byz_bias";
+    case Attack::Replay:
+      return "replay";
   }
   return "?";
 }
@@ -90,6 +94,9 @@ bool apply_override(Config& cfg, const std::string& kv) {
   if (key == "spoof_rate") return set_num(cfg.spoof_rate);
   if (key == "byz_rate") return set_num(cfg.byz_rate);
   if (key == "byz_max") return set_num(cfg.byz_max);
+  if (key == "byz_bias") return set_num(cfg.byz_bias);
+  if (key == "replay_delay") return set_num(cfg.replay_delay);
+  if (key == "arena_radius") return set_num(cfg.arena_radius);
   if (key == "cusum_k") return set_num(cfg.cusum_k);
   if (key == "cusum_h") return set_num(cfg.cusum_h);
   if (key == "chi2_thresh") return set_num(cfg.chi2_thresh);
@@ -105,6 +112,8 @@ bool apply_override(Config& cfg, const std::string& kv) {
     if (val == "none") return cfg.attack = Attack::None, true;
     if (val == "gps_spoof") return cfg.attack = Attack::GpsSpoof, true;
     if (val == "byzantine") return cfg.attack = Attack::Byzantine, true;
+    if (val == "byz_bias") return cfg.attack = Attack::ByzBias, true;
+    if (val == "replay") return cfg.attack = Attack::Replay, true;
     return false;
   }
   if (key == "avoidance") {

@@ -97,6 +97,10 @@ class Simulation {
     Mat3 bc_P = Mat3::Identity();
     double bc_t = 0.0;
   };
+  struct Broadcast {
+    Vec3 p, v;
+    Mat3 P;
+  };
   struct PairState {
     bool in_encounter = false;
     double min_d = 0.0;
@@ -122,6 +126,7 @@ class Simulation {
   std::vector<double> ranges_;  // latest range for each pair, NaN if out of reach
   std::vector<RangeTrack> tracks_;
   std::unique_ptr<Detector> detector_;
+  std::vector<Broadcast> replay_log_;  // attacker's honest broadcasts (Replay only)
   Rng rng_range_;
   int attacker_ = -1;
   double attack_start_ = -1.0;

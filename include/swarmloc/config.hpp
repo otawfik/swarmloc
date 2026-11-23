@@ -6,7 +6,16 @@
 namespace swarmloc {
 
 enum class FilterMode { Solo, Naive, CI };
-enum class Attack { None, GpsSpoof, Byzantine };
+// GpsSpoof: the drone's GPS is pulled away; it reports the wrong position in good faith.
+// Byzantine: broadcast displaced by a lie that grows linearly up to a cap (drift).
+// ByzBias:   broadcast displaced by a constant offset from the onset (step bias).
+// Replay:    broadcast is the drone's own honest broadcast from `replay_delay` seconds ago.
+enum class Attack { None, GpsSpoof, Byzantine, ByzBias, Replay };
+
+// True for the attacks in which the drone itself falsifies what it broadcasts.
+inline bool falsifies_broadcast(Attack a) {
+  return a == Attack::Byzantine || a == Attack::ByzBias || a == Attack::Replay;
+}
 enum class Avoidance { None, Simple, Orca };
 enum class PosSource { Estimated, Truth };
 enum class DetectorKind { Cusum, Chi2 };
@@ -90,9 +99,11 @@ struct Config {
   int attacker = -1;  // -1: chosen at random per seed
   double attack_start_min = 15.0;
   double attack_start_max = 25.0;
-  double spoof_rate = 0.3;  // m/s, how fast the spoofed GPS position walks away
-  double byz_rate = 1.0;    // m/s, how fast the broadcast lie grows
-  double byz_max = 12.0;    // m, cap on the broadcast lie
+  double spoof_rate = 0.3;    // m/s, how fast the spoofed GPS position walks away
+  double byz_rate = 1.0;      // m/s, how fast the broadcast lie grows
+  double byz_max = 12.0;      // m, cap on the broadcast lie
+  double byz_bias = 5.0;      // m, constant broadcast offset (ByzBias)
+  double replay_delay = 2.0;  // s, age of the broadcast that is replayed (Replay)
 
   // --- detection ---
   bool detection = false;

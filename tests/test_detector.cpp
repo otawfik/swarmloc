@@ -74,3 +74,42 @@ TEST_CASE("end to end: GPS-spoofed drone is declared") {
   CHECK(r.attacker_declared);
   CHECK(r.honest_declared == 0);
 }
+
+TEST_CASE("end to end: constant-offset and replay liars are declared") {
+  Config cfg;
+  cfg.avoidance = Avoidance::Orca;
+  cfg.detection = true;
+  cfg.attacker = 2;
+  cfg.attack = Attack::ByzBias;
+  cfg.byz_bias = 8.0;
+  const RunResult bias = run_once(cfg, 11);
+  CHECK(bias.attacker_declared);
+  CHECK(bias.honest_declared == 0);
+  // A step is caught faster than the default 1 m/s ramp reaches the same size.
+  CHECK(bias.attacker_declared_time - bias.attack_start < 3.0);
+
+  cfg.attack = Attack::Replay;
+  cfg.replay_delay = 3.0;
+  const RunResult replay = run_once(cfg, 11);
+  CHECK(replay.attacker_declared);
+  CHECK(replay.honest_declared == 0);
+}
+
+TEST_CASE("an attack of zero size is the clean run, bit for bit") {
+  Config cfg;
+  cfg.avoidance = Avoidance::Orca;
+  cfg.detection = true;
+  const RunResult clean = run_once(cfg, 19);
+  cfg.attack = Attack::ByzBias;
+  cfg.byz_bias = 0.0;
+  const RunResult zero_bias = run_once(cfg, 19);
+  cfg.attack = Attack::Replay;
+  cfg.replay_delay = 0.0;
+  const RunResult zero_delay = run_once(cfg, 19);
+  CHECK(zero_bias.sq_err_sum == clean.sq_err_sum);
+  CHECK(zero_delay.sq_err_sum == clean.sq_err_sum);
+  CHECK(zero_bias.n_declared == clean.n_declared);
+  CHECK(zero_delay.n_declared == clean.n_declared);
+  CHECK(zero_bias.min_separation == clean.min_separation);
+  CHECK(zero_delay.min_separation == clean.min_separation);
+}

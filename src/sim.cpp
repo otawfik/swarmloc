@@ -194,9 +194,25 @@ void Simulation::range_epoch(double t) {
     dr.bc_v = dr.ekf.vel();
     dr.bc_P = dr.ekf.pos_cov();
     dr.bc_t = t;
-    if (cfg_.attack == Attack::Byzantine && d == attacker_ && t >= attack_start_) {
+    if (d != attacker_) continue;
+    if (cfg_.attack == Attack::Replay) {
+      // Keep the attacker's honest broadcasts so old ones can be re-sent.
+      replay_log_.push_back({dr.bc_p, dr.bc_v, dr.bc_P});
+    }
+    if (t < attack_start_) continue;
+    if (cfg_.attack == Attack::Byzantine) {
       const double lie = std::min(cfg_.byz_max, cfg_.byz_rate * (t - attack_start_));
       dr.bc_p += lie * attack_dir_;  // false position, honest-looking covariance
+    } else if (cfg_.attack == Attack::ByzBias) {
+      dr.bc_p += cfg_.byz_bias * attack_dir_;
+    } else if (cfg_.attack == Attack::Replay) {
+      // A message that was true `replay_delay` seconds ago, sent as if fresh.
+      const long back = std::lround(cfg_.replay_delay / epoch_dt);
+      const long at = std::max(0L, static_cast<long>(replay_log_.size()) - 1 - back);
+      const Broadcast& old = replay_log_[static_cast<std::size_t>(at)];
+      dr.bc_p = old.p;
+      dr.bc_v = old.v;
+      dr.bc_P = old.P;
     }
   }
 
@@ -239,7 +255,7 @@ void Simulation::range_epoch(double t) {
       // claimed to be. Horizontal claim may be far off; altitude is kept tight
       // because ranges from a near-coplanar swarm barely observe it.
       tracks_[j].init(drones_[j].bc_p, drones_[j].bc_v, Vec3(15.0, 15.0, 2.0), 3.0);
-      const bool malicious = cfg_.attack == Attack::Byzantine && j == attacker_;
+      const bool malicious = falsifies_broadcast(cfg_.attack) && j == attacker_;
       if (cfg_.self_recovery && !malicious) {
         // The drone accepts the verdict: its GPS is the odd one out. Stop
         // using it, admit a large position error, re-localise from ranges.
