@@ -76,7 +76,7 @@ def nees(results, docs):
         ax.set_title(title, loc="left")
         ax.set_xlabel("time (s)")
         ax.set_ylabel("NEES (9 states, log scale)")
-    axes[0].legend(loc="upper left", fontsize=8)
+    axes[0].legend(loc="center right", fontsize=8)
     fig.tight_layout()
     fig.savefig(docs / "nees.png", dpi=150)
     plt.close(fig)
@@ -220,7 +220,7 @@ def ellipses(results, docs):
         err = np.hypot(out.est_x - out.true_x, out.est_y - out.true_y)
         half = 0.5 * (out.pxx + out.pyy)
         major = scale * np.sqrt(half + np.hypot(0.5 * (out.pxx - out.pyy), out.pxy))
-        ax.set_title(f"{LABELS[f]}: 95% region grows to {major.max():.1f} m, "
+        ax.set_title(f"{LABELS[f]}\n95% region grows to {major.max():.1f} m, "
                      f"worst error {err.max():.1f} m", loc="left")
         ax.set_aspect("equal")
         ax.set_xlabel("x (m)")

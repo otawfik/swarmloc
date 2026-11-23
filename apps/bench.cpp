@@ -104,7 +104,7 @@ int main(int argc, char** argv) {
   }
 
   const int runs = 96;
-  for (int threads : {1, 2, 4, 6}) {
+  for (int threads : {1, 2, 4}) {
     Config cfg;
     cfg.filter = FilterMode::CI;
     cfg.avoidance = Avoidance::Orca;
