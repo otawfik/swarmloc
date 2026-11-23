@@ -1,7 +1,9 @@
 // Run one configuration for one or more seeds and print a summary, or write a
 // per-epoch trace of a single seed for the replay animation.
 //
-//   simulate [--seed N] [--runs M] [--trace out.csv] [key=value ...]
+//   simulate [--seed N] [--runs M] [--trace out.csv] [--trace-every K] [key=value ...]
+//
+// --trace-every K writes every K-th step (default: every log epoch, 10 Hz).
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -17,6 +19,7 @@ int main(int argc, char** argv) {
   std::uint64_t seed = 1;
   int runs = 1;
   std::string trace_path;
+  int trace_every = 0;
   for (int i = 1; i < argc; ++i) {
     const std::string arg = argv[i];
     if (arg == "--seed" && i + 1 < argc) {
@@ -25,6 +28,8 @@ int main(int argc, char** argv) {
       runs = std::atoi(argv[++i]);
     } else if (arg == "--trace" && i + 1 < argc) {
       trace_path = argv[++i];
+    } else if (arg == "--trace-every" && i + 1 < argc) {
+      trace_every = std::atoi(argv[++i]);
     } else if (!apply_override(cfg, arg)) {
       std::fprintf(stderr, "unknown argument: %s\n", arg.c_str());
       return 2;
@@ -34,12 +39,13 @@ int main(int argc, char** argv) {
   if (!trace_path.empty()) {
     std::ofstream out(trace_path);
     out << "t,drone,true_x,true_y,true_z,est_x,est_y,est_z,bc_x,bc_y,bc_z,sigma,ref_x,ref_y,"
-           "is_attacker,attack_active,declared,accusations,min_trust,track_x,track_y\n";
+           "is_attacker,attack_active,declared,accusations,min_trust,track_x,track_y,pxx,pxy,pyy\n";
+    if (trace_every <= 0) trace_every = cfg.log_div;
     Simulation sim(cfg, seed);
     int k = 0;
     while (!sim.done()) {
       sim.step();
-      if (k++ % cfg.log_div != 0) continue;
+      if (k++ % trace_every != 0) continue;
       for (int d = 0; d < sim.n(); ++d) {
         const Vec3& p = sim.true_pos(d);
         const Vec3 e = sim.ekf(d).pos();
@@ -57,14 +63,15 @@ int main(int argc, char** argv) {
         char line[512];
         std::snprintf(line, sizeof(line),
                       "%.2f,%d,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%d,%d,"
-                      "%d,%d,%.3f,%.3f,%.3f\n",
+                      "%d,%d,%.3f,%.3f,%.3f,%.4f,%.4f,%.4f\n",
                       sim.time(), d, p.x(), p.y(), p.z(), e.x(), e.y(), e.z(), b.x(), b.y(), b.z(),
                       std::sqrt(sim.ekf(d).pos_cov().trace()), ref.p.x(), ref.p.y(),
                       d == sim.attacker() && cfg.attack != Attack::None ? 1 : 0,
                       sim.attack_active() ? 1 : 0, det && det->declared(d) ? 1 : 0,
                       det ? det->accusations(d) : 0, min_trust,
                       tracked ? sim.track(d).pos().x() : std::nan(""),
-                      tracked ? sim.track(d).pos().y() : std::nan(""));
+                      tracked ? sim.track(d).pos().y() : std::nan(""), sim.ekf(d).P(0, 0),
+                      sim.ekf(d).P(0, 1), sim.ekf(d).P(1, 1));
         out << line;
       }
     }
