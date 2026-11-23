@@ -118,7 +118,8 @@ def main(res):
     if mag_path.exists():
         mag = rows(mag_path)
         print(f"\n### Size of the lie ({mag[0]['runs']} runs per row, evaluation seeds; honest"
-              " RMSE is over the honest drones from attack onset to the end of the run)\n")
+              " errors are over the honest drones from attack onset to the end of the run;"
+              " worst error p95 = the largest error in a run, 95th percentile over runs)\n")
         body = []
         for r in mag:
             delay = r["median_delay_s"]
@@ -127,11 +128,14 @@ def main(res):
                          f"{pct(r['detect_rate'])} [{pct(r['detect_lo'])}, {pct(r['detect_hi'])}]",
                          "-" if delay == "nan" else delay,
                          f"{r['honest_declared_runs']}/{r['runs']}",
-                         f"{float(r['honest_rmse_no_detection_m']):.2f}",
-                         f"{float(r['honest_rmse_m']):.2f}"])
+                         f"{float(r['honest_rmse_no_detection_m']):.3f}",
+                         f"{float(r['honest_max_err_p95_no_detection_m']):.2f}",
+                         f"{float(r['honest_max_err_p95_m']):.2f}"])
         print(table(["attack", "size", "detector", "attacker declared [95% CI]",
                      "median delay (s)", "runs with an honest drone declared",
-                     "honest RMSE, liar believed (m)", "honest RMSE, with detection (m)"], body))
+                     "honest RMSE, liar believed (m)",
+                     "honest worst error p95, liar believed (m)",
+                     "honest worst error p95, with detection (m)"], body))
 
     bench_path = res / "benchmark.csv"
     if bench_path.exists():

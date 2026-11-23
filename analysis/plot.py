@@ -179,16 +179,16 @@ def attack_magnitude(results, docs):
                       title_fontsize=7)
         ax = axes[1, col]
         g = d[d.detector == "cusum"]
-        ax.plot(g.magnitude, g.honest_rmse_no_detection_m, color=INK2, marker="s", markersize=5,
-                linestyle="--", label="liar believed (no detection)")
-        ax.plot(g.magnitude, g.honest_rmse_m, color=COLORS["ci"], marker="o", markersize=5,
+        ax.plot(g.magnitude, g.honest_max_err_p95_no_detection_m, color=INK2, marker="s",
+                markersize=5, linestyle="--", label="liar believed (no detection)")
+        ax.plot(g.magnitude, g.honest_max_err_p95_m, color=COLORS["ci"], marker="o", markersize=5,
                 label="liar isolated (CUSUM + vote)")
         ax.set_xscale("log")
-        ax.set_ylim(bottom=0)
+        ax.set_ylim(0, 1.08 * a.honest_max_err_p95_no_detection_m.max())
         ax.set_xlabel(xlabel)
         if col == 0:
-            ax.set_ylabel("honest drones' position RMSE\nafter onset (m)")
-            ax.legend(loc="upper left", fontsize=8)
+            ax.set_ylabel("worst honest position error in a run,\n95th percentile of runs (m)")
+            ax.legend(loc="lower left", fontsize=8)
     fig.tight_layout()
     fig.savefig(docs / "attack_magnitude.png", dpi=150)
     plt.close(fig)
@@ -218,7 +218,10 @@ def ellipses(results, docs):
         ax.plot(out.true_x, out.true_y, color=INK, linewidth=3.5, alpha=0.25,
                 label="true path while GPS is out (20-50 s)")
         err = np.hypot(out.est_x - out.true_x, out.est_y - out.true_y)
-        ax.set_title(f"{LABELS[f]}: worst horizontal error in outage {err.max():.1f} m", loc="left")
+        half = 0.5 * (out.pxx + out.pyy)
+        major = scale * np.sqrt(half + np.hypot(0.5 * (out.pxx - out.pyy), out.pxy))
+        ax.set_title(f"{LABELS[f]}: 95% region grows to {major.max():.1f} m, "
+                     f"worst error {err.max():.1f} m", loc="left")
         ax.set_aspect("equal")
         ax.set_xlabel("x (m)")
         ax.legend(loc="upper right", fontsize=8, title="ellipses: filter's own 95% region, every 2 s",
@@ -240,7 +243,7 @@ def scaling(results, docs):
              ("full_stack", COLORS["naive"], "+ detector and ORCA avoidance")]
     fig, ax = plt.subplots(figsize=(6.4, 4))
     for stack, color, label in names:
-        d = b[b.stack == stack]
+        d = b[b["stack"] == stack]
         ax.plot(d.n_drones, d.steps_per_s, color=color, marker="o", markersize=5, label=label)
     ax.axhline(100, color=INK2, linewidth=1, linestyle="--")
     ax.text(b.n_drones.min(), 115, "real time (100 steps/s)", fontsize=8, color=INK2)
