@@ -46,7 +46,10 @@ jobs:
         env:
           ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
           UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
-        run: ./build-san/simulate --runs 4 attack=byzantine detection=on avoidance=orca
+        run: |
+          ./build-san/simulate --runs 4 attack=byzantine detection=on avoidance=orca
+          ./build-san/simulate --runs 2 attack=replay detection=on
+          ./build-san/simulate --runs 2 attack=byz_bias detection=on
 
   format:
     runs-on: ubuntu-latest

@@ -3,7 +3,8 @@
 //
 //   sweep [--quick] [--out DIR] [--only NAME] [--threads N]
 //
-// Experiments (NAME): estimation, calibration, detection, spoof_rate, collision.
+// Experiments (NAME): estimation, calibration, detection, spoof_rate,
+// attack_magnitude, collision.
 // --quick runs a tenth of the seeds (used by CI and compared with results/quick).
 #include <algorithm>
 #include <cmath>
@@ -332,6 +333,57 @@ void run_spoof_rate(const Options& opt) {
   }
 }
 
+// ---------------------------------------------------------- attack magnitude
+// Detection rate, delay and damage as a function of how big the lie is, for
+// the three ways a drone can falsify its own broadcast. Each (attack, size) is
+// run three times on the same seeds: detection off, CUSUM, single-sample.
+void run_attack_magnitude(const Options& opt) {
+  const int runs = scaled(opt, 500);
+  std::ofstream out(opt.out + "/attack_magnitude.csv");
+  out << "attack,magnitude,unit,detector,runs,detect_rate,detect_lo,detect_hi,median_delay_s,"
+         "p90_delay_s,honest_declared_runs,honest_rmse_m,honest_rmse_no_detection_m,"
+         "honest_max_err_p95_m,honest_max_err_p95_no_detection_m\n";
+  struct Sweep {
+    Attack attack;
+    const char* unit;
+    std::vector<double> sizes;
+  };
+  const Sweep sweeps[] = {
+      {Attack::ByzBias, "m", {0.25, 0.5, 1.0, 2.0, 3.0, 5.0, 8.0, 12.0}},
+      {Attack::Byzantine, "m/s", {0.05, 0.1, 0.2, 0.5, 1.0, 2.0}},
+      {Attack::Replay, "s", {0.1, 0.2, 0.5, 1.0, 2.0, 4.0}},
+  };
+  for (const Sweep& sweep : sweeps) {
+    for (double size : sweep.sizes) {
+      Config cfg = base_config();
+      cfg.attack = sweep.attack;
+      cfg.byz_bias = size;
+      cfg.byz_rate = size;
+      cfg.replay_delay = size;
+      cfg.detection = false;
+      const DetectionStats off = detection_stats(run_many(cfg, kEvalSeed, runs, opt.threads), true);
+      cfg.detection = true;
+      for (DetectorKind kind : {DetectorKind::Cusum, DetectorKind::Chi2}) {
+        cfg.detector = kind;
+        const DetectionStats s = detection_stats(run_many(cfg, kEvalSeed, runs, opt.threads), true);
+        const Interval det = wilson(s.detected, runs);
+        out << to_string(sweep.attack) << ',' << fmt(size, 2) << ',' << sweep.unit << ','
+            << to_string(kind) << ',' << runs << ',' << fmt(static_cast<double>(s.detected) / runs)
+            << ',' << fmt(det.lo) << ',' << fmt(det.hi) << ',' << fmt(s.median_delay, 2) << ','
+            << fmt(s.p90_delay, 2) << ',' << s.honest_declared_runs << ',' << fmt(s.honest_rmse)
+            << ',' << fmt(off.honest_rmse) << ',' << fmt(s.honest_max_p95, 3) << ','
+            << fmt(off.honest_max_p95, 3) << '\n';
+        std::printf(
+            "attack_magnitude %-9s %5.2f %-3s %-5s detected %d/%d  median delay %.2f s  "
+            "honest rmse %.3f (no detection %.3f)\n",
+            to_string(sweep.attack), size, sweep.unit, to_string(kind), s.detected, runs,
+            s.median_delay, s.honest_rmse, off.honest_rmse);
+        std::fflush(stdout);
+      }
+    }
+  }
+}
+
 // ----------------------------------------------------------------- collision
 void run_collision(const Options& opt) {
   const int runs = scaled(opt, 1000);
@@ -418,6 +470,8 @@ void write_meta(const Options& opt) {
       << "  \"spoof_rate_mps\": " << c.spoof_rate << ",\n"
       << "  \"byz_rate_mps\": " << c.byz_rate << ",\n"
       << "  \"byz_max_m\": " << c.byz_max << ",\n"
+      << "  \"byz_bias_m\": " << c.byz_bias << ",\n"
+      << "  \"replay_delay_s\": " << c.replay_delay << ",\n"
       << "  \"cusum_k\": " << c.cusum_k << ",\n"
       << "  \"cusum_h\": " << c.cusum_h << ",\n"
       << "  \"chi2_thresh\": " << c.chi2_thresh << "\n"
@@ -450,6 +504,7 @@ int main(int argc, char** argv) {
   if (wanted("calibration")) run_calibration(opt);
   if (wanted("detection")) run_detection(opt);
   if (wanted("spoof_rate")) run_spoof_rate(opt);
+  if (wanted("attack_magnitude")) run_attack_magnitude(opt);
   if (wanted("collision")) run_collision(opt);
   return 0;
 }

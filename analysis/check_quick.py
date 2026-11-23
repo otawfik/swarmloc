@@ -42,6 +42,12 @@ CHECKS = [
         "honest_declared_rate": (0.0, 0.07),
         "honest_rmse_m": (0.10, 0.05),
     }),
+    # 50 runs per row and several rows sit on the detection threshold, where a
+    # handful of runs flip between platforms; the band is two binomial SEs wide.
+    ("attack_magnitude.csv", ["attack", "magnitude", "detector"], {
+        "detect_rate": (0.0, 0.15),
+        "honest_rmse_m": (0.10, 0.05),
+    }),
     ("collision_summary.csv", ["condition", "avoidance", "position_source", "margin_sigma"], {
         "near_misses_per_1000": (0.25, 150.0),
     }),

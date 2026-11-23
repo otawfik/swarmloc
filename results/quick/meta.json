@@ -22,6 +22,8 @@
   "spoof_rate_mps": 0.3,
   "byz_rate_mps": 1,
   "byz_max_m": 12,
+  "byz_bias_m": 5,
+  "replay_delay_s": 2,
   "cusum_k": 4,
   "cusum_h": 150,
   "chi2_thresh": 16
