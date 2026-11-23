@@ -337,7 +337,8 @@ void run_collision(const Options& opt) {
   const int runs = scaled(opt, 1000);
   std::ofstream out(opt.out + "/collision_summary.csv");
   out << "condition,avoidance,position_source,margin_sigma,runs,collisions_per_1000,"
-         "near_misses_per_1000,runs_with_collision,collision_run_rate,collision_run_lo,"
+         "collisions_se_per_1000,near_misses_per_1000,runs_with_collision,collision_run_rate,"
+         "collision_run_lo,"
          "collision_run_hi,min_separation_p05_m,min_separation_median_m\n";
   struct Variant {
     Avoidance avoidance;
@@ -358,23 +359,30 @@ void run_collision(const Options& opt) {
       for (int d = 0; d < outage; ++d) cfg.outage_drones.push_back(d);
       const auto results = run_many(cfg, kEvalSeed, runs, opt.threads);
       long coll = 0, near = 0, coll_runs = 0;
+      double coll_sq = 0;
       std::vector<double> min_sep;
       for (const RunResult& r : results) {
         coll += r.collisions;
+        coll_sq += static_cast<double>(r.collisions) * r.collisions;
         near += r.near_misses;
         if (r.collisions > 0) ++coll_runs;
         min_sep.push_back(r.min_separation);
       }
       const Interval ci = wilson(coll_runs, runs);
+      // Standard error of the per-run collision count (collisions cluster in
+      // a few bad runs, so this is wider than a Poisson error).
+      const double coll_mean = static_cast<double>(coll) / runs;
+      const double coll_var = std::max(0.0, coll_sq / runs - coll_mean * coll_mean);
+      const double coll_se = std::sqrt(coll_var / runs);
       const double p05 = quantile(min_sep, 0.05);
       const double p50 = quantile(min_sep, 0.5);
       const char* cond = outage ? "outage_3_of_6" : "nominal";
       out << cond << ',' << to_string(v.avoidance) << ','
           << (v.avoidance == Avoidance::None ? "n/a" : to_string(v.source)) << ','
           << fmt(v.margin, 1) << ',' << runs << ',' << fmt(1000.0 * coll / runs, 1) << ','
-          << fmt(1000.0 * near / runs, 1) << ',' << coll_runs << ','
-          << fmt(static_cast<double>(coll_runs) / runs) << ',' << fmt(ci.lo) << ',' << fmt(ci.hi)
-          << ',' << fmt(p05, 3) << ',' << fmt(p50, 3) << '\n';
+          << fmt(1000.0 * coll_se, 1) << ',' << fmt(1000.0 * near / runs, 1) << ',' << coll_runs
+          << ',' << fmt(static_cast<double>(coll_runs) / runs) << ',' << fmt(ci.lo) << ','
+          << fmt(ci.hi) << ',' << fmt(p05, 3) << ',' << fmt(p50, 3) << '\n';
       std::printf("collision %-13s %-6s %-9s margin %.1f  collisions/1000 %.1f  near/1000 %.1f\n",
                   cond, to_string(v.avoidance), to_string(v.source), v.margin, 1000.0 * coll / runs,
                   1000.0 * near / runs);
