@@ -14,7 +14,8 @@ residuals, stop believing it, track it by range alone, and keep avoiding it.
 All avoidance runs on estimated positions, not ground truth.
 
 Every number below is written by `sweep` into `results/` and rendered into
-these tables by `analysis/tables.py`. Nothing is typed in by hand.
+these tables by `analysis/tables.py` and placed here by `analysis/readme.py`.
+No table entry is typed in by hand.
 
 ![replay](docs/replay.gif)
 
@@ -66,7 +67,9 @@ declared.*
 | `apps/sweep.cpp` | every Monte Carlo experiment in this README |
 | `apps/simulate.cpp` | one configuration from the command line, or a replay trace |
 | `analysis/plot.py`, `analysis/tables.py` | figures and tables from `results/` |
-| `tests/` | 33 Catch2 test cases |
+| `analysis/readme.py` | puts the generated tables into this README |
+| `apps/bench.cpp` | throughput by swarm size and thread count |
+| `tests/` | 38 Catch2 test cases |
 
 ## How the filters work
 
@@ -78,6 +81,9 @@ frame, so attitude is not estimated and propagation is linear:
 ```
 p' = p + v dt + ½ (a_m − b) dt²     v' = v + (a_m − b) dt     b' = b + w_b
 ```
+
+`tests/test_ekf.cpp` checks the transition matrix and the range Jacobian
+against central finite differences of the functions they linearise.
 
 `Q` comes from the white accelerometer noise density (0.02 m/s²/√Hz) and the
 bias random-walk density (0.005 m/s³/√Hz). The truth uses the same model, plus
@@ -147,9 +153,17 @@ it lands below its bounds by design. That is the price of the bound, not a fault
   drone itself is honest. It believes its GPS, flies off course, and
   broadcasts the wrong position in good faith. Small steps get through its
   own innovation gate.
-* **Byzantine:** the attacker's navigation is fine, but what it broadcasts is
-  displaced by a lie that grows at 1 m/s up to 12 m, with an honest-looking
-  covariance.
+* **Byzantine (drifting lie):** the attacker's navigation is fine, but what it
+  broadcasts is displaced by a lie that grows at 1 m/s up to 12 m, with an
+  honest-looking covariance.
+* **Constant offset:** the broadcast is displaced by a fixed distance from the
+  onset. A step instead of a ramp.
+* **Replay:** the attacker re-sends its own honest broadcast from some seconds
+  ago as if it were fresh. Every field of the message was true once, so nothing
+  in the message itself is wrong; only its age is.
+
+The first two are the main cases. The last two are used in the sweep over the
+size of the lie.
 
 **Detector.** For each ordered pair (i, j) drone *i* computes the residual
 `ν = r_ij − ‖p̂_i − p̂_j^claimed‖` and its predicted variance
@@ -162,7 +176,10 @@ Why CUSUM rather than a single-sample chi-square test: a spoof that walks off
 at 0.3 m/s produces a residual that is small at every epoch and only adds up
 over time. A single-sample test needs a high threshold to avoid false alarms on
 heavy-tailed honest residuals, and then misses the slow attack until it is
-large. CUSUM integrates the excess. Why the majority vote: the liar disagrees
+large. CUSUM integrates the excess. That is the argument; the results below
+show the advantage is real but confined to small, persistent lies, and that a
+well-calibrated single-sample test is as good or better elsewhere. Why the
+majority vote: the liar disagrees
 with everyone and collects N−1 accusations, while an honest drone collects at
 most one, from the liar. The residual alone cannot tell *i* whether it or *j*
 is wrong; the vote can.
