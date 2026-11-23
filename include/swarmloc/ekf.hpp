@@ -50,6 +50,18 @@ KalmanStep<N, M> kalman_step(const Eigen::Matrix<double, N, N>& P,
   return out;
 }
 
+// Range measurement model h(x) = |p - anchor| and its Jacobian with respect to
+// the 9-state x (only the position block is non-zero: the unit line of sight).
+struct RangeModel {
+  double dist = 0.0;
+  Eigen::Matrix<double, 1, 9> H = Eigen::Matrix<double, 1, 9>::Zero();
+};
+RangeModel range_model(const Vec9& x, const Vec3& anchor);
+
+// State transition matrix of Ekf::predict over dt (the propagation is linear
+// in the state, so this is exact, not a linearisation).
+Mat9 transition_matrix(double dt);
+
 // Per-drone filter. State x = [position(3), velocity(3), accelerometer bias(3)]
 // in a fixed world frame. The accelerometer is assumed to be resolved in the
 // world frame already (attitude is not estimated here), which makes the

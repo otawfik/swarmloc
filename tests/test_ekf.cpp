@@ -1,5 +1,6 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <cmath>
 
 #include "swarmloc/ekf.hpp"
 #include "swarmloc/rng.hpp"
@@ -143,4 +144,114 @@ TEST_CASE("range update is skipped when linearisation error would dominate") {
       f.update_range(Vec3::Zero(), Mat3::Identity(), 1.0, 0.01, RangeFusion::Naive, 0.0);
   CHECK_FALSE(info.used);
   CHECK(f.x == before);
+}
+
+TEST_CASE("range Jacobian matches central finite differences") {
+  Rng rng(21);
+  for (int trial = 0; trial < 200; ++trial) {
+    Vec9 x;
+    for (int k = 0; k < 9; ++k) x(k) = rng.uniform(-30.0, 30.0);
+    const Vec3 anchor(rng.uniform(-30.0, 30.0), rng.uniform(-30.0, 30.0), rng.uniform(15.0, 25.0));
+    const RangeModel m = range_model(x, anchor);
+    if (m.dist < 0.5) continue;  // the model is not smooth at the anchor itself
+    CHECK(m.dist == Approx((x.segment<3>(0) - anchor).norm()));
+    const double h = 1e-5;
+    for (int k = 0; k < 9; ++k) {
+      Vec9 xp = x, xm = x;
+      xp(k) += h;
+      xm(k) -= h;
+      const double fd = (range_model(xp, anchor).dist - range_model(xm, anchor).dist) / (2.0 * h);
+      CHECK(m.H(0, k) == Approx(fd).margin(1e-8));
+    }
+    // Velocity and bias do not enter a range.
+    CHECK(m.H.block<1, 6>(0, 3).cwiseAbs().maxCoeff() == 0.0);
+  }
+}
+
+TEST_CASE("transition matrix matches finite differences of the propagation") {
+  const double dt = 0.01;
+  const Mat9 F = transition_matrix(dt);
+  const ImuNoise noise;
+  Rng rng(22);
+  Vec9 x0;
+  for (int k = 0; k < 9; ++k) x0(k) = rng.uniform(-5.0, 5.0);
+  const Vec3 accel(0.7, -1.3, 0.4);
+  auto propagate = [&](const Vec9& x) {
+    Ekf f;
+    f.x = x;
+    f.predict(accel, dt, noise);
+    return f.x;
+  };
+  const double h = 1e-4;
+  for (int k = 0; k < 9; ++k) {
+    Vec9 xp = x0, xm = x0;
+    xp(k) += h;
+    xm(k) -= h;
+    const Vec9 column = (propagate(xp) - propagate(xm)) / (2.0 * h);
+    CHECK((column - F.col(k)).cwiseAbs().maxCoeff() < 1e-9);
+  }
+  // With the noise switched off the covariance moves as F P F^T exactly.
+  Ekf f;
+  Mat9 A;
+  for (int r = 0; r < 9; ++r)
+    for (int c = 0; c < 9; ++c) A(r, c) = rng.uniform(-1.0, 1.0);
+  f.P = A * A.transpose() + Mat9::Identity();
+  const Mat9 expected = F * f.P * F.transpose();
+  f.predict(accel, dt, ImuNoise{0.0, 0.0});
+  CHECK((f.P - expected).cwiseAbs().maxCoeff() < 1e-12);
+}
+
+TEST_CASE("filter is consistent on data drawn from its own model (Monte Carlo NEES)") {
+  // Truth follows exactly the model the filter assumes: white accelerometer
+  // noise, bias random walk, GPS with the stated sigmas, no outliers. Then the
+  // NEES averaged over runs must sit inside its chi-square band. This is the
+  // check that Q, R and the update are mutually correct, separate from the
+  // full simulator.
+  const double dt = 0.01;
+  const ImuNoise noise;
+  const Vec3 gps_sigma(1.0, 1.0, 1.5);
+  const int runs = 400, steps = 1500;
+  double nees_sum = 0.0, nis_sum = 0.0;
+  long nis_count = 0;
+  for (int run = 0; run < runs; ++run) {
+    Rng rng(1000 + run);
+    auto normal3 = [&]() {
+      const double a = rng.normal(), b = rng.normal(), c = rng.normal();
+      return Vec3(a, b, c);
+    };
+    Vec3 p = Vec3::Zero(), v = Vec3::Zero();
+    Vec3 bias = 0.1 * normal3();
+    Ekf f;
+    f.P.setZero();
+    f.P.block<3, 3>(0, 0) = 1.0 * Mat3::Identity();
+    f.P.block<3, 3>(3, 3) = 0.04 * Mat3::Identity();
+    f.P.block<3, 3>(6, 6) = 0.01 * Mat3::Identity();
+    f.x.setZero();
+    f.x.segment<3>(0) = p + 1.0 * normal3();
+    f.x.segment<3>(3) = v + 0.2 * normal3();
+    for (int k = 0; k < steps; ++k) {
+      if (k % 20 == 0) {
+        const Vec3 z = p + gps_sigma.cwiseProduct(normal3());
+        const UpdateInfo info = f.update_position(z, gps_sigma, 0.0);
+        nis_sum += info.nis;
+        ++nis_count;
+      }
+      const Vec3 a_true(std::sin(0.01 * k), 0.5 * std::cos(0.02 * k), 0.1);
+      const Vec3 imu = a_true + bias + noise.accel_density / std::sqrt(dt) * normal3();
+      p += v * dt + 0.5 * a_true * dt * dt;
+      v += a_true * dt;
+      f.predict(imu, dt, noise);
+      bias += noise.bias_walk_density * std::sqrt(dt) * normal3();
+    }
+    Vec9 err;
+    err << f.pos() - p, f.vel() - v, f.bias() - bias;
+    nees_sum += err.dot(f.P.ldlt().solve(err));
+  }
+  // chi2(9 * 400) / 400: 99.9% two-sided band is about [8.31, 9.71].
+  const double nees_mean = nees_sum / runs;
+  CHECK(nees_mean > 8.31);
+  CHECK(nees_mean < 9.71);
+  // chi2(3 * 30000) / 30000: mean 3, sigma 0.014.
+  const double nis_mean = nis_sum / static_cast<double>(nis_count);
+  CHECK(nis_mean == Approx(3.0).margin(0.06));
 }

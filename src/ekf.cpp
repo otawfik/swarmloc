@@ -11,6 +11,22 @@ namespace {
 const double kLinearisationLimit = 0.3;
 }  // namespace
 
+RangeModel range_model(const Vec9& x, const Vec3& anchor) {
+  RangeModel m;
+  const Vec3 d = x.segment<3>(0) - anchor;
+  m.dist = d.norm();
+  if (m.dist >= 1e-6) m.H.block<1, 3>(0, 0) = (d / m.dist).transpose();
+  return m;
+}
+
+Mat9 transition_matrix(double dt) {
+  Mat9 F = Mat9::Identity();
+  F.block<3, 3>(0, 3) = dt * Mat3::Identity();
+  F.block<3, 3>(0, 6) = -0.5 * dt * dt * Mat3::Identity();
+  F.block<3, 3>(3, 6) = -dt * Mat3::Identity();
+  return F;
+}
+
 void Ekf::predict(const Vec3& accel_meas, double dt, const ImuNoise& noise) {
   const Vec3 a = accel_meas - bias();
   x.segment<3>(0) += vel() * dt + 0.5 * a * dt * dt;
@@ -66,13 +82,11 @@ UpdateInfo Ekf::update_position(const Vec3& z, const Vec3& sigma, double gate) {
 UpdateInfo Ekf::update_range(const Vec3& anchor, const Mat3& anchor_cov, double z, double range_var,
                              RangeFusion fusion, double gate) {
   UpdateInfo info;
-  const Vec3 d = pos() - anchor;
-  const double dist = d.norm();
+  const RangeModel model = range_model(x, anchor);
+  const double dist = model.dist;
   if (dist < 1e-6) return info;  // direction undefined
-  const Vec3 u = d / dist;
-
-  Eigen::Matrix<double, 1, 9> H = Eigen::Matrix<double, 1, 9>::Zero();
-  H.block<1, 3>(0, 0) = u.transpose();
+  const Eigen::Matrix<double, 1, 9>& H = model.H;
+  const Vec3 u = H.block<1, 3>(0, 0).transpose();
   const double a = u.dot(pos_cov() * u);
   const double c = u.dot(anchor_cov * u);
 
