@@ -13,6 +13,7 @@ LABEL = {"solo": "single-drone EKF", "naive": "naive cooperative", "ci": "CI coo
 COND = {"nominal": "nominal", "outage_3_of_6": "3 of 6 lose GPS (20-50 s)",
         "outage_all": "all 6 lose GPS (20-50 s)"}
 ATTACK = {"none": "clean", "gps_spoof": "GPS spoof", "byzantine": "Byzantine"}
+MAGNITUDE = {"byz_bias": "constant offset", "byzantine": "drifting lie", "replay": "replay"}
 
 
 def rows(path):
@@ -103,14 +104,53 @@ def main(res):
         av = r["avoidance"]
         if av != "none" and float(r["margin_sigma"]) > 0:
             av += f" + {float(r['margin_sigma']):g}-sigma margin"
-        body.append([COND[r["condition"]], av, r["position_source"], r["collisions_per_1000"],
+        body.append([COND[r["condition"]], av, r["position_source"],
+                     f"{r['collisions_per_1000']} ± {r['collisions_se_per_1000']}",
                      r["near_misses_per_1000"],
                      f"{pct(r['collision_run_rate'])} [{pct(r['collision_run_lo'])}, "
                      f"{pct(r['collision_run_hi'])}]",
                      r["min_separation_p05_m"]])
-    print(table(["condition", "avoidance", "positions used", "collisions / 1,000 runs",
+    print(table(["condition", "avoidance", "positions used", "collisions / 1,000 runs (± 1 SE)",
                  "near misses / 1,000 runs", "runs with >= 1 collision [95% CI]",
                  "min separation, 5th pct of runs (m)"], body))
+
+    mag_path = res / "attack_magnitude.csv"
+    if mag_path.exists():
+        mag = rows(mag_path)
+        print(f"\n### Size of the lie ({mag[0]['runs']} runs per row, evaluation seeds; honest"
+              " RMSE is over the honest drones from attack onset to the end of the run)\n")
+        body = []
+        for r in mag:
+            delay = r["median_delay_s"]
+            body.append([MAGNITUDE[r["attack"]], f"{float(r['magnitude']):g} {r['unit']}",
+                         {"cusum": "CUSUM", "chi2": "single-sample"}[r["detector"]],
+                         f"{pct(r['detect_rate'])} [{pct(r['detect_lo'])}, {pct(r['detect_hi'])}]",
+                         "-" if delay == "nan" else delay,
+                         f"{r['honest_declared_runs']}/{r['runs']}",
+                         f"{float(r['honest_rmse_no_detection_m']):.2f}",
+                         f"{float(r['honest_rmse_m']):.2f}"])
+        print(table(["attack", "size", "detector", "attacker declared [95% CI]",
+                     "median delay (s)", "runs with an honest drone declared",
+                     "honest RMSE, liar believed (m)", "honest RMSE, with detection (m)"], body))
+
+    bench_path = res / "benchmark.csv"
+    if bench_path.exists():
+        with open(bench_path, newline="") as f:
+            note = f.readline().lstrip("# ").strip()
+            bench = list(csv.DictReader(f))
+        stack = {"ekf_only": "per-drone EKF only", "ci_fusion": "+ CI range fusion",
+                 "full_stack": "+ detector and ORCA"}
+        print(f"\n### Throughput, one 60 s run on one thread ({note}; fastest repetition)\n")
+        body = [[r["n_drones"], stack[r["stack"]], f"{float(r['wall_s_best']) * 1000:.1f}",
+                 f"{float(r['steps_per_s']):,.0f}", f"{float(r['drone_steps_per_s']):,.0f}",
+                 f"{float(r['realtime_factor']):,.0f}x"]
+                for r in bench if r["part"] == "single_run"]
+        print(table(["drones", "what runs", "wall time (ms)", "sim steps / s",
+                     "drone-steps / s", "faster than real time"], body))
+        print("\n### Monte Carlo throughput (full 6-drone stack, 60 s runs)\n")
+        body = [[r["threads"], r["runs"], f"{float(r['runs_per_s']):.1f}"]
+                for r in bench if r["part"] == "monte_carlo"]
+        print(table(["threads", "runs timed", "runs / s"], body))
 
 
 if __name__ == "__main__":

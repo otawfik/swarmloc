@@ -151,6 +151,111 @@ def collisions(results, docs):
     plt.close(fig)
 
 
+def attack_magnitude(results, docs):
+    path = results / "attack_magnitude.csv"
+    if not path.exists():
+        return
+    a = pd.read_csv(path)
+    panels = [("byz_bias", "Constant broadcast offset", "offset (m, log scale)"),
+              ("byzantine", "Drifting broadcast lie (capped at 12 m)", "drift rate (m/s, log scale)"),
+              ("replay", "Replayed old broadcasts", "age of replayed message (s, log scale)")]
+    dets = [("cusum", COLORS["solo"], "CUSUM (k=4, h=150)"),
+            ("chi2", COLORS["naive"], "single-sample (s >= 16)")]
+    fig, axes = plt.subplots(2, 3, figsize=(12.5, 6.6), sharex="col")
+    for col, (attack, title, xlabel) in enumerate(panels):
+        d = a[a.attack == attack]
+        ax = axes[0, col]
+        for det, color, name in dets:
+            g = d[d.detector == det]
+            ax.fill_between(g.magnitude, g.detect_lo, g.detect_hi, color=color, alpha=0.15,
+                            linewidth=0)
+            ax.plot(g.magnitude, g.detect_rate, color=color, marker="o", markersize=5, label=name)
+        ax.set_xscale("log")
+        ax.set_ylim(-0.03, 1.03)
+        ax.set_title(title, loc="left")
+        if col == 0:
+            ax.set_ylabel("attacker declared (fraction of runs)")
+            ax.legend(loc="lower right", fontsize=8, title="band: 95% Wilson interval",
+                      title_fontsize=7)
+        ax = axes[1, col]
+        g = d[d.detector == "cusum"]
+        ax.plot(g.magnitude, g.honest_rmse_no_detection_m, color=INK2, marker="s", markersize=5,
+                linestyle="--", label="liar believed (no detection)")
+        ax.plot(g.magnitude, g.honest_rmse_m, color=COLORS["ci"], marker="o", markersize=5,
+                label="liar isolated (CUSUM + vote)")
+        ax.set_xscale("log")
+        ax.set_ylim(bottom=0)
+        ax.set_xlabel(xlabel)
+        if col == 0:
+            ax.set_ylabel("honest drones' position RMSE\nafter onset (m)")
+            ax.legend(loc="upper left", fontsize=8)
+    fig.tight_layout()
+    fig.savefig(docs / "attack_magnitude.png", dpi=150)
+    plt.close(fig)
+
+
+def ellipses(results, docs):
+    """Top view of one drone through a GPS outage: truth, estimate, 95% ellipses."""
+    from matplotlib.patches import Ellipse
+    panels = [("solo", results / "trace_outage_solo.csv"), ("ci", results / "trace_outage_ci.csv")]
+    if not all(path.exists() for _, path in panels):
+        return
+    drone, scale = 0, np.sqrt(5.991)  # 95% of a 2-D Gaussian
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5.2), sharex=True, sharey=True)
+    for ax, (f, path) in zip(axes, panels):
+        t = pd.read_csv(path)
+        d = t[(t.drone == drone) & (t.t >= 15) & (t.t <= 55)]
+        ax.plot(d.true_x, d.true_y, color=INK, linewidth=1.5, label="true path")
+        ax.plot(d.est_x, d.est_y, color=COLORS[f], linewidth=1.5, label="estimated path")
+        for _, r in d.iloc[::4].iterrows():
+            cov = np.array([[r.pxx, r.pxy], [r.pxy, r.pyy]])
+            w, v = np.linalg.eigh(cov)
+            ang = np.degrees(np.arctan2(v[1, 1], v[0, 1]))
+            ax.add_patch(Ellipse((r.est_x, r.est_y), 2 * scale * np.sqrt(w[1]),
+                                 2 * scale * np.sqrt(w[0]), angle=ang, facecolor=COLORS[f],
+                                 alpha=0.10, edgecolor=COLORS[f], linewidth=0.8))
+        out = d[(d.t >= 20) & (d.t < 50)]
+        ax.plot(out.true_x, out.true_y, color=INK, linewidth=3.5, alpha=0.25,
+                label="true path while GPS is out (20-50 s)")
+        err = np.hypot(out.est_x - out.true_x, out.est_y - out.true_y)
+        ax.set_title(f"{LABELS[f]}: worst horizontal error in outage {err.max():.1f} m", loc="left")
+        ax.set_aspect("equal")
+        ax.set_xlabel("x (m)")
+        ax.legend(loc="upper right", fontsize=8, title="ellipses: filter's own 95% region, every 2 s",
+                  title_fontsize=7)
+    axes[0].set_ylabel("y (m)")
+    fig.tight_layout()
+    fig.savefig(docs / "trajectory_ellipses.png", dpi=150)
+    plt.close(fig)
+
+
+def scaling(results, docs):
+    path = results / "benchmark.csv"
+    if not path.exists():
+        return
+    b = pd.read_csv(path, comment="#")
+    b = b[b.part == "single_run"]
+    names = [("ekf_only", COLORS["solo"], "per-drone EKF only"),
+             ("ci_fusion", COLORS["ci"], "+ CI range fusion"),
+             ("full_stack", COLORS["naive"], "+ detector and ORCA avoidance")]
+    fig, ax = plt.subplots(figsize=(6.4, 4))
+    for stack, color, label in names:
+        d = b[b.stack == stack]
+        ax.plot(d.n_drones, d.steps_per_s, color=color, marker="o", markersize=5, label=label)
+    ax.axhline(100, color=INK2, linewidth=1, linestyle="--")
+    ax.text(b.n_drones.min(), 115, "real time (100 steps/s)", fontsize=8, color=INK2)
+    ax.set_xscale("log", base=2)
+    ax.set_yscale("log")
+    ax.set_xticks(sorted(b.n_drones.unique()), [str(n) for n in sorted(b.n_drones.unique())])
+    ax.set_xlabel("drones in the swarm")
+    ax.set_ylabel("simulation steps per second (one thread, log)")
+    ax.set_title("Throughput vs swarm size", loc="left")
+    ax.legend(loc="upper right", fontsize=8)
+    fig.tight_layout()
+    fig.savefig(docs / "scaling.png", dpi=150)
+    plt.close(fig)
+
+
 def replay(trace_path, docs):
     t = pd.read_csv(trace_path)
     times = np.sort(t.t.unique())
@@ -219,6 +324,9 @@ def main():
     nees(results, docs)
     detection(results, docs)
     collisions(results, docs)
+    attack_magnitude(results, docs)
+    ellipses(results, docs)
+    scaling(results, docs)
     if Path(a.trace).exists():
         replay(a.trace, docs)
 
