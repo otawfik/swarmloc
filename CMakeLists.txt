@@ -59,6 +59,8 @@ add_executable(sweep apps/sweep.cpp)
 target_link_libraries(sweep PRIVATE swarmloc)
 add_executable(simulate apps/simulate.cpp)
 target_link_libraries(simulate PRIVATE swarmloc)
+add_executable(bench apps/bench.cpp)
+target_link_libraries(bench PRIVATE swarmloc)
 
 if(SWARMLOC_TESTS)
   FetchContent_Declare(Catch2
