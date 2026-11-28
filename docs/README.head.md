@@ -24,6 +24,26 @@ drone's own estimate, the orange cross is the position the compromised drone
 broadcasts, the blue square is the swarm's range-only track of it after it is
 declared.*
 
+## What it found
+
+The short version; the tables and figures are under [Results](#results).
+
+- **Sharing helps when some drones still have GPS, and only then.** In a partial
+  outage the drones without GPS hold about half the error they would alone. When
+  every drone loses GPS, sharing is no better than flying alone.
+- **Fusing the obvious way is worse than not fusing.** A filter that treats its
+  neighbours' estimates as independent double-counts them and becomes wildly
+  overconfident. Covariance intersection stays honest about its error, at the
+  cost of using less of the information.
+- **The swarm catches a lying drone from ranges alone,** by comparing each
+  measured range with the position the drone claims. The cumulative test (CUSUM)
+  is not better across the board: it wins on small, persistent lies and the
+  plain single-sample test is as fast or faster on the rest.
+- **A lie too small to detect does little damage on average.** The harm shows up
+  in the worst case, not the mean.
+- **What it is not:** real hardware, real radios, or a clever adversary. See
+  [What this is not](#what-this-is-not).
+
 ## Layout
 
 ```
